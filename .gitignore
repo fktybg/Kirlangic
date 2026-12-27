@@ -1,0 +1,7 @@
+# Derlenmis ikililer ve gecici dosyalar
+src/kirginc-reader/kirginc-reader
+src/kirginc-reader/kirginc-reader-*
+*.o
+__pycache__/
+*.pyc
+.DS_Store
