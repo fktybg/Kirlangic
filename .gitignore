@@ -5,3 +5,5 @@ src/kirginc-reader/kirginc-reader-*
 __pycache__/
 *.pyc
 .DS_Store
+src/kirginc-reader/ca_anchors.h
+third_party/

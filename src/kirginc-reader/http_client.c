@@ -238,8 +238,49 @@ static int br_sock_write(void *ctx, const unsigned char *buf, size_t len) {
     int fd = *(int *)ctx;
     struct pollfd pfd = { .fd = fd, .events = POLLOUT };
     if (poll(&pfd, 1, KR_CONNECT_TO_MS) <= 0) return -1;
-    ssize_t n = write(fd, buf, len);
-    return (n <= 0) ? -1 : (int)n;
+    for (;;) {
+        ssize_t n = write(fd, buf, len);
+        if (n < 0 && errno == EINTR) continue;
+        return (n <= 0) ? -1 : (int)n;
+    }
+}
+
+static void kr_ssl_client_init_minimal(
+    br_ssl_client_context *cc,
+    br_x509_minimal_context *xc,
+    const br_x509_trust_anchor *trust_anchors,
+    size_t trust_anchors_num
+) {
+    static const uint16_t suites[] = {
+        BR_TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,
+        BR_TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256,
+        BR_TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+        BR_TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
+        BR_TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+        BR_TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+    };
+
+    br_ssl_client_zero(cc);
+    br_ssl_engine_set_versions(&cc->eng, BR_TLS12, BR_TLS12);
+    br_ssl_engine_set_suites(&cc->eng, suites, sizeof(suites) / sizeof(suites[0]));
+    br_ssl_engine_set_default_aes_gcm(&cc->eng);
+    br_ssl_engine_set_default_chapol(&cc->eng);
+    br_ssl_engine_set_default_ec(&cc->eng);
+    br_ssl_engine_set_default_ecdsa(&cc->eng);
+    br_ssl_engine_set_default_rsavrfy(&cc->eng);
+    br_ssl_engine_set_prf_sha256(&cc->eng, &br_tls12_sha256_prf);
+    br_ssl_engine_set_prf_sha384(&cc->eng, &br_tls12_sha384_prf);
+    br_ssl_engine_set_hash(&cc->eng, br_sha256_ID, &br_sha256_vtable);
+    br_ssl_engine_set_hash(&cc->eng, br_sha384_ID, &br_sha384_vtable);
+    br_ssl_engine_set_hash(&cc->eng, br_sha512_ID, &br_sha512_vtable);
+
+    br_x509_minimal_init(xc, &br_sha256_vtable, trust_anchors, trust_anchors_num);
+    br_x509_minimal_set_rsa(xc, br_ssl_engine_get_rsavrfy(&cc->eng));
+    br_x509_minimal_set_ecdsa(xc, br_ssl_engine_get_ec(&cc->eng), br_ssl_engine_get_ecdsa(&cc->eng));
+    br_x509_minimal_set_hash(xc, br_sha256_ID, &br_sha256_vtable);
+    br_x509_minimal_set_hash(xc, br_sha384_ID, &br_sha384_vtable);
+    br_x509_minimal_set_hash(xc, br_sha512_ID, &br_sha512_vtable);
+    br_ssl_engine_set_x509(&cc->eng, &xc->vtable);
 }
 #endif
 
@@ -454,7 +495,7 @@ kr_fetch_status kr_fetch_to_doc(
             req, sizeof(req),
                             "GET %s HTTP/1.1\r\n"
                             "Host: %s\r\n"
-                            "User-Agent: KirlangicReader/0.2\r\n"
+                            "User-Agent: KirlangicReader/0.2 (+https://github.com/fktybg/Kirlangic)\r\n"
                             "Accept: text/html,text/plain;q=0.9,*/*;q=0.1\r\n"
                             "Accept-Encoding: identity\r\n"
                             "Connection: close\r\n",
@@ -494,7 +535,7 @@ kr_fetch_status kr_fetch_to_doc(
         br_sslio_context ioc;
 
         if (use_tls) {
-            br_ssl_client_init_full(&sc, &xc, TAs, TAs_NUM);
+            kr_ssl_client_init_minimal(&sc, &xc, TAs, TAs_NUM);
             /* bidi=0 -> BR_SSL_BUFSIZE_MONO (~16,7 KiB, yari-dupleks) */
             br_ssl_engine_set_buffer(&sc.eng, iobuf, sizeof(iobuf), 0);
             br_ssl_client_reset(&sc, u.host, 0);
@@ -502,7 +543,7 @@ kr_fetch_status kr_fetch_to_doc(
             if (br_sslio_write_all(&ioc, req, (size_t)rlen) != 0 ||
                 br_sslio_flush(&ioc) != 0) {
                 close(fd);
-            set_err(err_buf, err_cap, "TLS el sikisma / yazma hatasi");
+            if (err_buf && err_cap > 0) snprintf(err_buf, err_cap, "TLS el sikisma / yazma hatasi (kod %d)", br_ssl_engine_last_error(&sc.eng));
             return KR_FETCH_ERR_TLS_FAIL;
                 }
         } else
@@ -515,7 +556,7 @@ kr_fetch_status kr_fetch_to_doc(
             }
         }
 
-        uint8_t hbuf[8192];
+        uint8_t hbuf[16384];
         size_t hused = 0;
         size_t hdr_end = 0;
         uint8_t rbuf[4096];
@@ -530,12 +571,18 @@ kr_fetch_status kr_fetch_to_doc(
             #endif
             if (n <= 0) {
                 close(fd);
+                #ifdef KR_WITH_BEARSSL
+                if (use_tls && err_buf && err_cap > 0) {
+                    snprintf(err_buf, err_cap, "Yanit basligi okunamadi (TLS kod %d)",
+                             br_ssl_engine_last_error(&sc.eng));
+                } else
+#endif
                 set_err(err_buf, err_cap, "Yanit basligi okunamadi");
                 return KR_FETCH_ERR_IO;
             }
             if (hused + (size_t)n > sizeof(hbuf)) {
                 close(fd);
-                set_err(err_buf, err_cap, "HTTP basligi 8 KiB sinirini asti");
+                set_err(err_buf, err_cap, "HTTP basligi 16 KiB sinirini asti");
                 return KR_FETCH_ERR_HTTP;
             }
             memcpy(hbuf + hused, rbuf, (size_t)n);

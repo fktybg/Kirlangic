@@ -11,7 +11,9 @@ BIN  := kirginc-reader
 
 # WITH_BEARSSL=1 make ile derlemek için src/kirginc-reader/ca_anchors.h gerekir
 ifeq ($(WITH_BEARSSL),1)
-CFLAGS_BASE += -DKR_WITH_BEARSSL
+BEARSSL_DIR ?= ../../third_party/bearssl
+CFLAGS_BASE += -DKR_WITH_BEARSSL -I$(BEARSSL_DIR)/inc
+LDFLAGS_MIN += -L$(BEARSSL_DIR)/build
 LDLIBS      += -lbearssl
 endif
 
@@ -19,7 +21,15 @@ endif
 
 all: $(BIN)
 
-$(BIN): $(SRCS) arena.h charset.h html_parser.h http_client.h tui.h
+EXTRA_DEPS :=
+ifeq ($(WITH_BEARSSL),1)
+EXTRA_DEPS += ca_anchors.h
+endif
+
+ca_anchors.h: gen_ca_anchors.py
+	python3 gen_ca_anchors.py /etc/ssl/certs/ca-certificates.crt ca_anchors.h
+
+$(BIN): $(SRCS) arena.h charset.h html_parser.h http_client.h tui.h $(EXTRA_DEPS)
 	$(CC) $(CFLAGS_BASE) -fno-pie $(SRCS) -o $(BIN) $(LDFLAGS_MIN) $(LDLIBS)
 	strip $(BIN)
 
