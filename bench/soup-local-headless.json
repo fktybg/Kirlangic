@@ -1,0 +1,441 @@
+{
+  "env": {
+    "tmp_fs": {
+      "path": "/tmp",
+      "fstype": "tmpfs",
+      "is_tmpfs": true
+    },
+    "xdg_cache_fs": {
+      "path": "/home/tuna/.cache",
+      "fstype": "ext4",
+      "is_tmpfs": false
+    },
+    "systemd_run": true
+  },
+  "bench": {
+    "1": {
+      "pss_kib": {
+        "min": 2178,
+        "median": 2182,
+        "max": 2286
+      },
+      "private_dirty_kib": {
+        "min": 720,
+        "median": 724,
+        "max": 724
+      },
+      "vm_hwm_kib": {
+        "min": 7396,
+        "median": 7408,
+        "max": 7516
+      },
+      "memory_stat_four_kib": {
+        "min": 274.94,
+        "median": 278.94,
+        "max": 283.67
+      },
+      "threads_max": 1,
+      "raw": [
+        {
+          "n": 1,
+          "totals": {
+            "pss_kib": 2178,
+            "private_dirty_kib": 720,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 7404,
+            "vm_pte_kib": 84,
+            "threads_max": 1,
+            "alive": 1
+          },
+          "memory_stat_kib": {
+            "anon": 8064.0,
+            "file": 0.0,
+            "kernel_stack": 16.0,
+            "pagetables": 160.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 98.94
+          },
+          "memory_stat_four_kib": 274.94
+        },
+        {
+          "n": 1,
+          "totals": {
+            "pss_kib": 2282,
+            "private_dirty_kib": 720,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 7512,
+            "vm_pte_kib": 84,
+            "threads_max": 1,
+            "alive": 1
+          },
+          "memory_stat_kib": {
+            "anon": 8072.0,
+            "file": 0.0,
+            "kernel_stack": 16.0,
+            "pagetables": 164.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 98.53
+          },
+          "memory_stat_four_kib": 278.53
+        },
+        {
+          "n": 1,
+          "totals": {
+            "pss_kib": 2182,
+            "private_dirty_kib": 724,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 7408,
+            "vm_pte_kib": 84,
+            "threads_max": 1,
+            "alive": 1
+          },
+          "memory_stat_kib": {
+            "anon": 8084.0,
+            "file": 0.0,
+            "kernel_stack": 16.0,
+            "pagetables": 160.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 103.67
+          },
+          "memory_stat_four_kib": 279.67
+        },
+        {
+          "n": 1,
+          "totals": {
+            "pss_kib": 2286,
+            "private_dirty_kib": 724,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 7516,
+            "vm_pte_kib": 84,
+            "threads_max": 1,
+            "alive": 1
+          },
+          "memory_stat_kib": {
+            "anon": 8084.0,
+            "file": 0.0,
+            "kernel_stack": 16.0,
+            "pagetables": 164.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 103.67
+          },
+          "memory_stat_four_kib": 283.67
+        },
+        {
+          "n": 1,
+          "totals": {
+            "pss_kib": 2182,
+            "private_dirty_kib": 724,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 7396,
+            "vm_pte_kib": 80,
+            "threads_max": 1,
+            "alive": 1
+          },
+          "memory_stat_kib": {
+            "anon": 8076.0,
+            "file": 0.0,
+            "kernel_stack": 16.0,
+            "pagetables": 164.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 98.94
+          },
+          "memory_stat_four_kib": 278.94
+        }
+      ]
+    },
+    "10": {
+      "pss_kib": {
+        "min": 9929,
+        "median": 9933,
+        "max": 9967
+      },
+      "private_dirty_kib": {
+        "min": 7212,
+        "median": 7220,
+        "max": 7236
+      },
+      "vm_hwm_kib": {
+        "min": 73496,
+        "median": 74468,
+        "max": 74716
+      },
+      "memory_stat_four_kib": {
+        "min": 1799.74,
+        "median": 1817.08,
+        "max": 1830.2
+      },
+      "threads_max": 1,
+      "raw": [
+        {
+          "n": 10,
+          "totals": {
+            "pss_kib": 9932,
+            "private_dirty_kib": 7212,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 74540,
+            "vm_pte_kib": 824,
+            "threads_max": 1,
+            "alive": 10
+          },
+          "memory_stat_kib": {
+            "anon": 14572.0,
+            "file": 148.0,
+            "kernel_stack": 160.0,
+            "pagetables": 904.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 753.08
+          },
+          "memory_stat_four_kib": 1817.08
+        },
+        {
+          "n": 10,
+          "totals": {
+            "pss_kib": 9967,
+            "private_dirty_kib": 7236,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 74716,
+            "vm_pte_kib": 800,
+            "threads_max": 1,
+            "alive": 10
+          },
+          "memory_stat_kib": {
+            "anon": 14604.0,
+            "file": 0.0,
+            "kernel_stack": 160.0,
+            "pagetables": 884.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 755.74
+          },
+          "memory_stat_four_kib": 1799.74
+        },
+        {
+          "n": 10,
+          "totals": {
+            "pss_kib": 9933,
+            "private_dirty_kib": 7228,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 73496,
+            "vm_pte_kib": 840,
+            "threads_max": 1,
+            "alive": 10
+          },
+          "memory_stat_kib": {
+            "anon": 14588.0,
+            "file": 0.0,
+            "kernel_stack": 160.0,
+            "pagetables": 920.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 750.2
+          },
+          "memory_stat_four_kib": 1830.2
+        },
+        {
+          "n": 10,
+          "totals": {
+            "pss_kib": 9929,
+            "private_dirty_kib": 7212,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 74468,
+            "vm_pte_kib": 828,
+            "threads_max": 1,
+            "alive": 10
+          },
+          "memory_stat_kib": {
+            "anon": 14572.0,
+            "file": 0.0,
+            "kernel_stack": 160.0,
+            "pagetables": 908.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 748.16
+          },
+          "memory_stat_four_kib": 1816.16
+        },
+        {
+          "n": 10,
+          "totals": {
+            "pss_kib": 9946,
+            "private_dirty_kib": 7220,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 74188,
+            "vm_pte_kib": 828,
+            "threads_max": 1,
+            "alive": 10
+          },
+          "memory_stat_kib": {
+            "anon": 14588.0,
+            "file": 0.0,
+            "kernel_stack": 160.0,
+            "pagetables": 916.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 754.12
+          },
+          "memory_stat_four_kib": 1830.12
+        }
+      ],
+      "marginal_pss_kib": 861.22,
+      "marginal_private_dirty_kib": 721.78
+    },
+    "30": {
+      "pss_kib": {
+        "min": 25356,
+        "median": 25375,
+        "max": 25389
+      },
+      "private_dirty_kib": {
+        "min": 21656,
+        "median": 21672,
+        "max": 21680
+      },
+      "vm_hwm_kib": {
+        "min": 222744,
+        "median": 223476,
+        "max": 223872
+      },
+      "memory_stat_four_kib": {
+        "min": 5199.5,
+        "median": 5216.82,
+        "max": 5236.27
+      },
+      "threads_max": 1,
+      "raw": [
+        {
+          "n": 30,
+          "totals": {
+            "pss_kib": 25373,
+            "private_dirty_kib": 21672,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 223716,
+            "vm_pte_kib": 2472,
+            "threads_max": 1,
+            "alive": 30
+          },
+          "memory_stat_kib": {
+            "anon": 29048.0,
+            "file": 0.0,
+            "kernel_stack": 480.0,
+            "pagetables": 2556.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 2200.27
+          },
+          "memory_stat_four_kib": 5236.27
+        },
+        {
+          "n": 30,
+          "totals": {
+            "pss_kib": 25389,
+            "private_dirty_kib": 21672,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 222792,
+            "vm_pte_kib": 2468,
+            "threads_max": 1,
+            "alive": 30
+          },
+          "memory_stat_kib": {
+            "anon": 29044.0,
+            "file": 0.0,
+            "kernel_stack": 480.0,
+            "pagetables": 2548.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 2198.65
+          },
+          "memory_stat_four_kib": 5226.65
+        },
+        {
+          "n": 30,
+          "totals": {
+            "pss_kib": 25387,
+            "private_dirty_kib": 21656,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 223476,
+            "vm_pte_kib": 2440,
+            "threads_max": 1,
+            "alive": 30
+          },
+          "memory_stat_kib": {
+            "anon": 29024.0,
+            "file": 0.0,
+            "kernel_stack": 480.0,
+            "pagetables": 2524.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 2195.5
+          },
+          "memory_stat_four_kib": 5199.5
+        },
+        {
+          "n": 30,
+          "totals": {
+            "pss_kib": 25356,
+            "private_dirty_kib": 21664,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 223872,
+            "vm_pte_kib": 2444,
+            "threads_max": 1,
+            "alive": 30
+          },
+          "memory_stat_kib": {
+            "anon": 29032.0,
+            "file": 0.0,
+            "kernel_stack": 480.0,
+            "pagetables": 2528.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 2195.54
+          },
+          "memory_stat_four_kib": 5203.54
+        },
+        {
+          "n": 30,
+          "totals": {
+            "pss_kib": 25375,
+            "private_dirty_kib": 21680,
+            "shared_dirty_kib": 0,
+            "swap_pss_kib": 0,
+            "vm_hwm_kib": 222744,
+            "vm_pte_kib": 2452,
+            "threads_max": 1,
+            "alive": 30
+          },
+          "memory_stat_kib": {
+            "anon": 29052.0,
+            "file": 0.0,
+            "kernel_stack": 480.0,
+            "pagetables": 2536.0,
+            "sock": 0.0,
+            "shmem": 0.0,
+            "slab": 2200.82
+          },
+          "memory_stat_four_kib": 5216.82
+        }
+      ],
+      "marginal_pss_kib": 799.76,
+      "marginal_private_dirty_kib": 722.34
+    }
+  }
+}

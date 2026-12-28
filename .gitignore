@@ -7,3 +7,7 @@ __pycache__/
 .DS_Store
 src/kirginc-reader/ca_anchors.h
 third_party/
+bench/baseline-soup
+
+src/libkirlangic/libkirlangic.a
+src/libkirlangic/test_libkirlangic
