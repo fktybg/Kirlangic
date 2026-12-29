@@ -1,0 +1,229 @@
+{
+  "label": "R0_bos_textview",
+  "cmd": [
+    "./bench/r0-gtk",
+    "--textview"
+  ],
+  "n": 5,
+  "w": 3.0,
+  "pty": false,
+  "summary_kib": {
+    "pss": {
+      "min": 52424,
+      "med": 52473,
+      "max": 67042
+    },
+    "pd": {
+      "min": 33536,
+      "med": 33572,
+      "max": 47256
+    },
+    "sd": {
+      "min": 4,
+      "med": 4,
+      "max": 12
+    },
+    "sw": {
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "hwm": {
+      "min": 121480,
+      "med": 121544,
+      "max": 136572
+    },
+    "pte": {
+      "min": 640,
+      "med": 648,
+      "max": 676
+    },
+    "k4": {
+      "min": 1244,
+      "med": 1253,
+      "max": 1508
+    }
+  },
+  "runs": [
+    {
+      "pss": 67042,
+      "pd": 47256,
+      "sd": 12,
+      "sw": 0,
+      "hwm": 136572,
+      "pte": 676,
+      "k4": 1508,
+      "n": 1,
+      "thr": 18,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 51248,
+      "ms": {
+        "pagetables": 676,
+        "kernel_stack": 272,
+        "slab": 560,
+        "sock": 0,
+        "anon": 47244,
+        "file": 1996,
+        "shmem": 4
+      },
+      "procs": {
+        "3431": {
+          "pss": 67042,
+          "pd": 47256,
+          "sd": 12,
+          "sw": 0,
+          "hwm": 136572,
+          "rss": 136572,
+          "data": 184400,
+          "pte": 676,
+          "thr": 18
+        }
+      }
+    },
+    {
+      "pss": 52487,
+      "pd": 33600,
+      "sd": 4,
+      "sw": 0,
+      "hwm": 121540,
+      "pte": 652,
+      "k4": 1256,
+      "n": 1,
+      "thr": 17,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 35324,
+      "ms": {
+        "pagetables": 652,
+        "kernel_stack": 256,
+        "slab": 348,
+        "sock": 0,
+        "anon": 33588,
+        "file": 4,
+        "shmem": 4
+      },
+      "procs": {
+        "3453": {
+          "pss": 52487,
+          "pd": 33600,
+          "sd": 4,
+          "sw": 0,
+          "hwm": 121540,
+          "rss": 121540,
+          "data": 162868,
+          "pte": 652,
+          "thr": 17
+        }
+      }
+    },
+    {
+      "pss": 52424,
+      "pd": 33536,
+      "sd": 4,
+      "sw": 0,
+      "hwm": 121480,
+      "pte": 640,
+      "k4": 1244,
+      "n": 1,
+      "thr": 17,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 35040,
+      "ms": {
+        "pagetables": 640,
+        "kernel_stack": 256,
+        "slab": 348,
+        "sock": 0,
+        "anon": 33524,
+        "file": 4,
+        "shmem": 4
+      },
+      "procs": {
+        "3472": {
+          "pss": 52424,
+          "pd": 33536,
+          "sd": 4,
+          "sw": 0,
+          "hwm": 121480,
+          "rss": 121480,
+          "data": 162676,
+          "pte": 640,
+          "thr": 17
+        }
+      }
+    },
+    {
+      "pss": 52473,
+      "pd": 33572,
+      "sd": 4,
+      "sw": 0,
+      "hwm": 121664,
+      "pte": 648,
+      "k4": 1253,
+      "n": 1,
+      "thr": 17,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 35084,
+      "ms": {
+        "pagetables": 648,
+        "kernel_stack": 256,
+        "slab": 349,
+        "sock": 0,
+        "anon": 33560,
+        "file": 4,
+        "shmem": 4
+      },
+      "procs": {
+        "3492": {
+          "pss": 52473,
+          "pd": 33572,
+          "sd": 4,
+          "sw": 0,
+          "hwm": 121664,
+          "rss": 121664,
+          "data": 162720,
+          "pte": 648,
+          "thr": 17
+        }
+      }
+    },
+    {
+      "pss": 52432,
+      "pd": 33560,
+      "sd": 4,
+      "sw": 0,
+      "hwm": 121544,
+      "pte": 644,
+      "k4": 1247,
+      "n": 1,
+      "thr": 17,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 35068,
+      "ms": {
+        "pagetables": 644,
+        "kernel_stack": 256,
+        "slab": 347,
+        "sock": 0,
+        "anon": 33548,
+        "file": 4,
+        "shmem": 4
+      },
+      "procs": {
+        "3509": {
+          "pss": 52432,
+          "pd": 33560,
+          "sd": 4,
+          "sw": 0,
+          "hwm": 121544,
+          "rss": 121544,
+          "data": 162664,
+          "pte": 644,
+          "thr": 17
+        }
+      }
+    }
+  ]
+}

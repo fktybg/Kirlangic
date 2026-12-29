@@ -1,0 +1,228 @@
+{
+  "label": "R0_cairo",
+  "cmd": [
+    "./bench/r0-cairo"
+  ],
+  "n": 5,
+  "w": 3.0,
+  "pty": false,
+  "summary_kib": {
+    "pss": {
+      "min": 2349,
+      "med": 2354,
+      "max": 2372
+    },
+    "pd": {
+      "min": 464,
+      "med": 464,
+      "max": 468
+    },
+    "sd": {
+      "min": 2880,
+      "med": 2880,
+      "max": 2880
+    },
+    "sw": {
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "hwm": {
+      "min": 7748,
+      "med": 7832,
+      "max": 7852
+    },
+    "pte": {
+      "min": 64,
+      "med": 64,
+      "max": 68
+    },
+    "k4": {
+      "min": 116,
+      "med": 116,
+      "max": 120
+    }
+  },
+  "runs": [
+    {
+      "pss": 2349,
+      "pd": 468,
+      "sd": 2880,
+      "sw": 0,
+      "hwm": 7832,
+      "pte": 64,
+      "k4": 116,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 3732,
+      "ms": {
+        "pagetables": 64,
+        "kernel_stack": 0,
+        "slab": 52,
+        "sock": 0,
+        "anon": 468,
+        "file": 2880,
+        "shmem": 2880
+      },
+      "procs": {
+        "3528": {
+          "pss": 2349,
+          "pd": 468,
+          "sd": 2880,
+          "sw": 0,
+          "hwm": 7832,
+          "rss": 7832,
+          "data": 356,
+          "pte": 64,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 2372,
+      "pd": 468,
+      "sd": 2880,
+      "sw": 0,
+      "hwm": 7752,
+      "pte": 68,
+      "k4": 120,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 3744,
+      "ms": {
+        "pagetables": 68,
+        "kernel_stack": 0,
+        "slab": 52,
+        "sock": 0,
+        "anon": 468,
+        "file": 2880,
+        "shmem": 2880
+      },
+      "procs": {
+        "3529": {
+          "pss": 2372,
+          "pd": 468,
+          "sd": 2880,
+          "sw": 0,
+          "hwm": 7752,
+          "rss": 7752,
+          "data": 356,
+          "pte": 68,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 2368,
+      "pd": 464,
+      "sd": 2880,
+      "sw": 0,
+      "hwm": 7748,
+      "pte": 64,
+      "k4": 116,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 3728,
+      "ms": {
+        "pagetables": 64,
+        "kernel_stack": 0,
+        "slab": 52,
+        "sock": 0,
+        "anon": 464,
+        "file": 2880,
+        "shmem": 2880
+      },
+      "procs": {
+        "3530": {
+          "pss": 2368,
+          "pd": 464,
+          "sd": 2880,
+          "sw": 0,
+          "hwm": 7748,
+          "rss": 7748,
+          "data": 356,
+          "pte": 64,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 2354,
+      "pd": 464,
+      "sd": 2880,
+      "sw": 0,
+      "hwm": 7852,
+      "pte": 64,
+      "k4": 116,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 3728,
+      "ms": {
+        "pagetables": 64,
+        "kernel_stack": 0,
+        "slab": 52,
+        "sock": 0,
+        "anon": 464,
+        "file": 2880,
+        "shmem": 2880
+      },
+      "procs": {
+        "3532": {
+          "pss": 2354,
+          "pd": 464,
+          "sd": 2880,
+          "sw": 0,
+          "hwm": 7852,
+          "rss": 7852,
+          "data": 356,
+          "pte": 64,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 2354,
+      "pd": 464,
+      "sd": 2880,
+      "sw": 0,
+      "hwm": 7852,
+      "pte": 64,
+      "k4": 116,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 3728,
+      "ms": {
+        "pagetables": 64,
+        "kernel_stack": 0,
+        "slab": 52,
+        "sock": 0,
+        "anon": 464,
+        "file": 2880,
+        "shmem": 2880
+      },
+      "procs": {
+        "3534": {
+          "pss": 2354,
+          "pd": 464,
+          "sd": 2880,
+          "sw": 0,
+          "hwm": 7852,
+          "rss": 7852,
+          "data": 356,
+          "pte": 64,
+          "thr": 1
+        }
+      }
+    }
+  ]
+}

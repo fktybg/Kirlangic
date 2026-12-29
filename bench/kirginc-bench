@@ -1,268 +1,107 @@
 #!/usr/bin/env python3
-"""
-kirginc-bench — Faz 0 ölçüm altyapısı (stdlib only).
-Kullanım örnekleri:
-  ./bench/kirginc-bench --audit src/kirginc-reader/kirginc-reader
-  ./bench/kirginc-bench --n 1 10 30 --runs 5 --out bench-y0.json \
-      -- src/kirginc-reader/kirginc-reader --headless --bench-hold-ms 4000 test.html
-"""
-import argparse
-import json
-import os
-import pty
-import re
-import shutil
-import statistics
-import subprocess
-import sys
-import tempfile
-import time
-from pathlib import Path
+import fcntl, json, os, pty, select, signal, statistics, struct, subprocess, sys, termios, time
 
-
-def check_fs_type(path_str: str) -> dict:
+def rd(p):
     try:
-        out = subprocess.check_output(["df", "-T", path_str], text=True, stderr=subprocess.DEVNULL)
-        lines = out.strip().splitlines()
-        if len(lines) >= 2:
-            parts = lines[1].split()
-            fstype = parts[1] if len(parts) > 1 else "unknown"
-            return {"path": path_str, "fstype": fstype, "is_tmpfs": fstype == "tmpfs"}
-    except Exception as exc:
-        return {"path": path_str, "error": str(exc)}
-    return {"path": path_str, "fstype": "unknown"}
+        with open(p) as f: return f.read()
+    except OSError: return ""
 
+def kv(t):
+    d = {}
+    for ln in t.splitlines():
+        s = ln.split()
+        if len(s) >= 2 and s[1].isdigit(): d[s[0].rstrip(":")] = int(s[1])
+    return d
 
-def run_binary_audit(binary: str) -> dict:
-    res = {"binary": binary, "file_bytes": os.path.getsize(binary)}
-    size_out = subprocess.check_output(["size", "-A", binary], text=True)
-    sections = {}
-    for line in size_out.splitlines():
-        m = re.match(r"^(\.[a-zA-Z0-9_.-]+)\s+(\d+)\s+", line)
-        if m:
-            sections[m.group(1)] = int(m.group(2))
-    res["sections"] = sections
-    res["text_plus_rodata_bytes"] = sections.get(".text", 0) + sections.get(".rodata", 0)
+def cg_of(pid):
+    for ln in rd(f"/proc/{pid}/cgroup").splitlines():
+        if ln.startswith("0::"): return "/sys/fs/cgroup" + ln[3:].strip()
+    return None
 
-    readelf_s = subprocess.check_output(["readelf", "-SW", binary], text=True)
-    res["has_data_rel_ro"] = ".data.rel.ro" in readelf_s
-    res["has_rela_dyn"] = ".rela.dyn" in readelf_s
-
-    readelf_l = subprocess.check_output(["readelf", "-lW", binary], text=True)
-    aligns = re.findall(r"LOAD\s+.*?(0x[0-9a-fA-F]+)\s*$", readelf_l, re.MULTILINE)
-    res["pt_load_aligns"] = aligns
-    return res
-
-
-def parse_kv_kib(path: Path, keys: set[str]) -> dict:
-    data = {}
-    try:
-        for line in path.read_text().splitlines():
-            parts = line.replace(":", " ").split()
-            if len(parts) >= 2 and parts[0] in keys:
-                data[parts[0]] = int(parts[1])
-    except OSError:
-        pass
-    return data
-
-
-def read_cgroup_memory_stat() -> dict:
-    try:
-        cg_text = Path("/proc/self/cgroup").read_text().strip()
-        rel = ""
-        for line in cg_text.splitlines():
-            if line.startswith("0::"):
-                rel = line[3:].lstrip("/")
-                break
-        stat_path = Path("/sys/fs/cgroup") / rel / "memory.stat"
-        wanted = {"pagetables", "kernel_stack", "slab", "sock", "anon", "file", "shmem"}
-        raw = parse_kv_kib(stat_path, wanted)
-        # memory.stat değerleri bayt cinsindendir -> KiB'e çevir
-        return {k: round(v / 1024.0, 2) for k, v in raw.items()}
-    except OSError:
-        return {}
-
-
-def worker_main(spec_path: str) -> int:
-    spec = json.loads(Path(spec_path).read_text())
-    n = spec["n"]
-    cmd = spec["cmd"]
-    settle_s = spec["settle_ms"] / 1000.0
-    use_pty = spec["use_pty"]
-
-    procs = []
-    pty_fds = []
-    for i in range(n):
-        env = os.environ.copy()
-        env["KIRGINC_BENCH_SLOT"] = str(i)
-        if use_pty:
-            master, slave = pty.openpty()
-            pty_fds.extend([master, slave])
-            p = subprocess.Popen(cmd, stdin=slave, stdout=slave,
-                                 stderr=subprocess.DEVNULL, env=env)
-        else:
-            p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL,
-                                 stdout=subprocess.DEVNULL,
-                                 stderr=subprocess.DEVNULL, env=env)
-        procs.append(p)
-
-    time.sleep(settle_s)
-
-    cg_stat = read_cgroup_memory_stat()
-    per_proc = []
-    alive = 0
-    for p in procs:
-        if p.poll() is not None:
-            continue
-        alive += 1
-        sr = parse_kv_kib(Path(f"/proc/{p.pid}/smaps_rollup"),
-                          {"Pss", "Private_Dirty", "Shared_Dirty", "SwapPss"})
-        st = parse_kv_kib(Path(f"/proc/{p.pid}/status"),
-                          {"VmHWM", "VmRSS", "VmData", "VmPTE", "Threads"})
-        per_proc.append({"pid": p.pid, "smaps_rollup_kib": sr, "status": st})
-
-    for p in procs:
-        if p.poll() is None:
-            p.terminate()
-    for p in procs:
-        try:
-            p.wait(timeout=2)
-        except subprocess.TimeoutExpired:
-            p.kill()
-    for fd in pty_fds:
-        try:
-            os.close(fd)
-        except OSError:
-            pass
-
-    totals = {
-        "pss_kib": sum(x["smaps_rollup_kib"].get("Pss", 0) for x in per_proc),
-        "private_dirty_kib": sum(x["smaps_rollup_kib"].get("Private_Dirty", 0) for x in per_proc),
-        "shared_dirty_kib": sum(x["smaps_rollup_kib"].get("Shared_Dirty", 0) for x in per_proc),
-        "swap_pss_kib": sum(x["smaps_rollup_kib"].get("SwapPss", 0) for x in per_proc),
-        "vm_hwm_kib": sum(x["status"].get("VmHWM", 0) for x in per_proc),
-        "vm_pte_kib": sum(x["status"].get("VmPTE", 0) for x in per_proc),
-        "threads_max": max((x["status"].get("Threads", 0) for x in per_proc), default=0),
-        "alive": alive,
-    }
-    cg_four = sum(cg_stat.get(k, 0.0) for k in ("pagetables", "kernel_stack", "slab", "sock"))
-    result = {"n": n, "totals": totals, "memory_stat_kib": cg_stat,
-              "memory_stat_four_kib": round(cg_four, 2)}
-    Path(spec["out"]).write_text(json.dumps(result))
-    return 0
-
-
-def stats_summary(vals: list[float]) -> dict:
-    return {
-        "min": round(min(vals), 2),
-        "median": round(statistics.median(vals), 2),
-        "max": round(max(vals), 2),
-    }
-
-
-def run_once(n: int, cmd: list[str], settle_ms: int, use_pty: bool) -> dict:
-    with tempfile.TemporaryDirectory(prefix="kirginc_bench_") as td:
-        spec_p = Path(td) / "spec.json"
-        out_p = Path(td) / "out.json"
-        spec_p.write_text(json.dumps({
-            "n": n, "cmd": cmd, "settle_ms": settle_ms,
-            "use_pty": use_pty, "out": str(out_p)
-        }))
-        wrap = [sys.executable, str(Path(__file__).resolve()), "--_worker", str(spec_p)]
-        if shutil.which("systemd-run"):
-            full = ["systemd-run", "--user", "--scope", "-p", "MemoryAccounting=yes",
-                    "--quiet", "--"] + wrap
-        else:
-            full = wrap
-        rc = subprocess.call(full)
-        if rc != 0 or not out_p.exists():
-            raise RuntimeError(f"Olcum basarisiz (rc={rc}); systemd-run --user oturumunu kontrol edin.")
-        return json.loads(out_p.read_text())
-
-
-def main() -> int:
-    if len(sys.argv) >= 3 and sys.argv[1] == "--_worker":
-        return worker_main(sys.argv[2])
-
-    ap = argparse.ArgumentParser(description="Kırlangıç Faz 0 benchmark aracı")
-    ap.add_argument("--audit", help="size -A ve readelf -S ikili denetimi yap")
-    ap.add_argument("--n", type=int, nargs="+", default=[1, 10, 30], help="Süreç sayıları")
-    ap.add_argument("--runs", type=int, default=5, help="Tekrar sayısı")
-    ap.add_argument("--settle-ms", type=int, default=1000, help="Ölçüm öncesi bekleme (ms)")
-    ap.add_argument("--pty", action="store_true", help="w3m/lynx gibi TUI'ler için PTY bağla")
-    ap.add_argument("--out", help="JSON çıktı yolu")
-    ap.add_argument("cmd", nargs=argparse.REMAINDER, help="-- sonrası çalıştırılacak komut")
-    args = ap.parse_args()
-
-    xdg_cache = os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))
-    report = {
-        "env": {
-            "tmp_fs": check_fs_type("/tmp"),
-            "xdg_cache_fs": check_fs_type(xdg_cache),
-            "systemd_run": bool(shutil.which("systemd-run")),
-        }
-    }
-
-    if report["env"]["tmp_fs"].get("is_tmpfs"):
-        print("UYARI: /tmp bir tmpfs (RAM disk). Disk destekli deneylerde XDG_CACHE_HOME kullanin.",
-              file=sys.stderr)
-
-    if args.audit:
-        audit = run_binary_audit(args.audit)
-        report["audit"] = audit
-        print(f"Binary: {audit['binary']} ({audit['file_bytes']} B)")
-        print(f"  .text + .rodata : {audit['text_plus_rodata_bytes']} B "
-              f"({'OK' if audit['text_plus_rodata_bytes'] < 512000 else 'UYARI: >= 500 KiB'})")
-        print(f"  .data.rel.ro    : {'VAR (HATA!)' if audit['has_data_rel_ro'] else '0 (OK)'}")
-        print(f"  .rela.dyn       : {'VAR (HATA!)' if audit['has_rela_dyn'] else '0 (OK)'}")
-        print(f"  PT_LOAD align   : {audit['pt_load_aligns']}")
-
-    cmd = args.cmd
-    if cmd and cmd[0] == "--":
-        cmd = cmd[1:]
-
-    if cmd:
-        results = {}
-        print(f"\nKomut: {' '.join(cmd)} (runs={args.runs}, pty={args.pty})")
-        print(f"{'N':>3} | {'PSS med (KiB)':>13} | {'PDirty med':>10} | {'VmHWM med':>10} | {'mem.stat 4lu':>12} | {'Thr':>3}")
-        print("-" * 68)
-        for n in args.n:
-            samples = [run_once(n, cmd, args.settle_ms, args.pty) for _ in range(args.runs)]
-            s_pss = stats_summary([x["totals"]["pss_kib"] for x in samples])
-            s_pd  = stats_summary([x["totals"]["private_dirty_kib"] for x in samples])
-            s_hwm = stats_summary([x["totals"]["vm_hwm_kib"] for x in samples])
-            s_cg4 = stats_summary([x["memory_stat_four_kib"] for x in samples])
-            thr   = max(x["totals"]["threads_max"] for x in samples)
-            results[str(n)] = {
-                "pss_kib": s_pss,
-                "private_dirty_kib": s_pd,
-                "vm_hwm_kib": s_hwm,
-                "memory_stat_four_kib": s_cg4,
-                "threads_max": thr,
-                "raw": samples,
+def one(i, w, use_pty, cmd):
+    unit = f"kirginc-b-{os.getpid()}-{i}.scope"
+    m = s = pre = None
+    if use_pty:
+        m, s = pty.openpty()
+        fcntl.ioctl(s, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+        def _ctty(fd=s):
+            try: fcntl.ioctl(fd, termios.TIOCSCTTY, 0)
+            except OSError: pass
+        pre, si, so = _ctty, s, s
+    else:
+        si = so = subprocess.DEVNULL
+    p = subprocess.Popen(["systemd-run", "--user", "--scope", "-q", "-p", "MemoryAccounting=yes",
+                          f"--unit={unit}", "--", *cmd], stdin=si, stdout=so,
+                         stderr=subprocess.DEVNULL, start_new_session=use_pty, preexec_fn=pre)
+    if s is not None: os.close(s)
+    cg, t0 = None, time.monotonic()
+    while time.monotonic() - t0 < 2.0 and p.poll() is None:
+        c = cg_of(p.pid)
+        if c and unit in c: cg = c; break
+        time.sleep(0.02)
+    end = time.monotonic() + w
+    while time.monotonic() < end and p.poll() is None:
+        if m is not None:
+            if select.select([m], [], [], 0.1)[0]:
+                try:
+                    if not os.read(m, 65536): os.close(m); m = None
+                except OSError: os.close(m); m = None
+        else: time.sleep(0.1)
+    rc = p.poll()
+    pids = [int(x) for x in rd(f"{cg}/cgroup.procs").split() if x.isdigit()] if cg else ([p.pid] if rc is None else [])
+    pr = {}
+    for pid in pids:
+        sm, st = kv(rd(f"/proc/{pid}/smaps_rollup")), kv(rd(f"/proc/{pid}/status"))
+        if sm or st:
+            pr[str(pid)] = {
+                **{k: sm.get(n, 0) for k, n in (("pss","Pss"),("pd","Private_Dirty"),("sd","Shared_Dirty"),("sw","SwapPss"))},
+                **{k: st.get(n, 0) for k, n in (("hwm","VmHWM"),("rss","VmRSS"),("data","VmData"),("pte","VmPTE"),("thr","Threads"))},
             }
-            print(f"{n:>3} | {s_pss['median']:>13.1f} | {s_pd['median']:>10.1f} | "
-                  f"{s_hwm['median']:>10.1f} | {s_cg4['median']:>12.1f} | {thr:>3}")
+    mr = kv(rd(f"{cg}/memory.stat")) if cg else {}
+    ms = {k: mr.get(k, 0) // 1024 for k in ("pagetables","kernel_stack","slab","sock","anon","file","shmem")}
+    pk = rd(f"{cg}/memory.peak").strip() if cg else ""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        al = [int(x) for x in rd(f"{cg}/cgroup.procs").split() if x.isdigit()] if cg else ([p.pid] if p.poll() is None else [])
+        if not al: break
+        for pid in al:
+            try: os.kill(pid, sig)
+            except OSError: pass
+        if sig == signal.SIGTERM:
+            try: p.wait(timeout=1.5)
+            except subprocess.TimeoutExpired: pass
+    try: p.wait(timeout=0.5)
+    except subprocess.TimeoutExpired: pass
+    if m is not None: os.close(m)
+    a = {k: sum(v[k] for v in pr.values()) for k in ("pss","pd","sd","sw","hwm","pte")}
+    a.update(k4=sum(ms[k] for k in ("pagetables","kernel_stack","slab","sock")), n=len(pr),
+             thr=max((v["thr"] for v in pr.values()), default=0), rc=rc, cg_ok=cg is not None,
+             peak=int(pk)//1024 if pk.isdigit() else None, ms=ms, procs=pr)
+    return a
 
-        if "1" in results:
-            base_pss = results["1"]["pss_kib"]["median"]
-            base_pd  = results["1"]["private_dirty_kib"]["median"]
-            for n_str, r in results.items():
-                n_val = int(n_str)
-                if n_val > 1:
-                    h_pss = (r["pss_kib"]["median"] - base_pss) / (n_val - 1)
-                    h_pd  = (r["private_dirty_kib"]["median"] - base_pd) / (n_val - 1)
-                    r["marginal_pss_kib"] = round(h_pss, 2)
-                    r["marginal_private_dirty_kib"] = round(h_pd, 2)
-                    print(f"Marjinal (N={n_val}): H_PSS={h_pss:.1f} KiB/sekme, "
-                          f"H_PrivateDirty={h_pd:.1f} KiB/sekme")
-        report["bench"] = results
+def main():
+    a, n, w, use_pty, lbl, out = sys.argv[1:], 5, 3.0, False, "run", None
+    while a and a[0].startswith("-"):
+        k = a.pop(0)
+        if k == "--": break
+        if k == "--pty": use_pty = True
+        elif k == "-n": n = int(a.pop(0))
+        elif k == "-w": w = float(a.pop(0))
+        elif k == "-l": lbl = a.pop(0)
+        elif k == "-o": out = a.pop(0)
+        else: sys.exit(f"Bilinmeyen: {k}")
+    if not a: sys.exit("Kullanim: kirginc-bench [-n 5] [-w 3] [--pty] [-l ad] [-o out.json] -- CMD...")
+    runs = [one(i, w, use_pty, a) for i in range(n)]
+    sm = {k: {"min": min(r[k] for r in runs), "med": statistics.median(r[k] for r in runs),
+              "max": max(r[k] for r in runs)} for k in ("pss","pd","sd","sw","hwm","pte","k4")}
+    print(f"=== {lbl} (n={n}, w={w}s, pty={use_pty}, cg_ok={all(r['cg_ok'] for r in runs)}) ===")
+    for k, s in sm.items(): print(f"  {k:4s}: min={s['min']:6.0f} | med={s['med']:6.0f} | max={s['max']:6.0f} KiB")
+    lr = runs[-1]; ms = lr["ms"]
+    print(f"  procs={lr['n']} thr={lr['thr']} rc={lr['rc']} cg_peak={lr['peak']} KiB")
+    print(f"  mstat: pt={ms['pagetables']} kstk={ms['kernel_stack']} slab={ms['slab']} sock={ms['sock']} anon={ms['anon']} file={ms['file']} shmem={ms['shmem']} KiB")
+    if out:
+        os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+        with open(out, "w") as f:
+            json.dump({"label": lbl, "cmd": a, "n": n, "w": w, "pty": use_pty, "summary_kib": sm, "runs": runs}, f, indent=2)
+        print(f"  JSON -> {out}")
 
-    if args.out:
-        Path(args.out).write_text(json.dumps(report, indent=2, ensure_ascii=False))
-        print(f"\nRapor kaydedildi: {args.out}")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+if __name__ == "__main__": main()

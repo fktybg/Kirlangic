@@ -1,0 +1,230 @@
+{
+  "label": "tui_local",
+  "cmd": [
+    "./src/kirginc-reader/kirginc-reader",
+    "--tui",
+    "bench/local_tr.html"
+  ],
+  "n": 5,
+  "w": 3.0,
+  "pty": true,
+  "summary_kib": {
+    "pss": {
+      "min": 320,
+      "med": 320,
+      "max": 320
+    },
+    "pd": {
+      "min": 72,
+      "med": 72,
+      "max": 72
+    },
+    "sd": {
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "sw": {
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "hwm": {
+      "min": 324,
+      "med": 324,
+      "max": 324
+    },
+    "pte": {
+      "min": 40,
+      "med": 40,
+      "max": 48
+    },
+    "k4": {
+      "min": 47,
+      "med": 47,
+      "max": 55
+    }
+  },
+  "runs": [
+    {
+      "pss": 320,
+      "pd": 72,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 324,
+      "pte": 40,
+      "k4": 47,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 536,
+      "ms": {
+        "pagetables": 40,
+        "kernel_stack": 0,
+        "slab": 7,
+        "sock": 0,
+        "anon": 72,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2306": {
+          "pss": 320,
+          "pd": 72,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 324,
+          "rss": 324,
+          "data": 5192,
+          "pte": 40,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 320,
+      "pd": 72,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 324,
+      "pte": 40,
+      "k4": 47,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 308,
+      "ms": {
+        "pagetables": 40,
+        "kernel_stack": 0,
+        "slab": 7,
+        "sock": 0,
+        "anon": 72,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2307": {
+          "pss": 320,
+          "pd": 72,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 324,
+          "rss": 324,
+          "data": 5192,
+          "pte": 40,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 320,
+      "pd": 72,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 324,
+      "pte": 40,
+      "k4": 47,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 308,
+      "ms": {
+        "pagetables": 40,
+        "kernel_stack": 0,
+        "slab": 7,
+        "sock": 0,
+        "anon": 72,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2308": {
+          "pss": 320,
+          "pd": 72,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 324,
+          "rss": 324,
+          "data": 5192,
+          "pte": 40,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 320,
+      "pd": 72,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 324,
+      "pte": 48,
+      "k4": 55,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 308,
+      "ms": {
+        "pagetables": 48,
+        "kernel_stack": 0,
+        "slab": 7,
+        "sock": 0,
+        "anon": 72,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2309": {
+          "pss": 320,
+          "pd": 72,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 324,
+          "rss": 324,
+          "data": 5192,
+          "pte": 48,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 320,
+      "pd": 72,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 324,
+      "pte": 40,
+      "k4": 47,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 316,
+      "ms": {
+        "pagetables": 40,
+        "kernel_stack": 0,
+        "slab": 7,
+        "sock": 0,
+        "anon": 72,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2310": {
+          "pss": 320,
+          "pd": 72,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 324,
+          "rss": 324,
+          "data": 5192,
+          "pte": 40,
+          "thr": 1
+        }
+      }
+    }
+  ]
+}

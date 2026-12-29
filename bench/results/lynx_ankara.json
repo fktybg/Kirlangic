@@ -1,0 +1,229 @@
+{
+  "label": "lynx_ankara",
+  "cmd": [
+    "lynx",
+    "https://tr.wikipedia.org/wiki/Ankara"
+  ],
+  "n": 5,
+  "w": 4.0,
+  "pty": true,
+  "summary_kib": {
+    "pss": {
+      "min": 10780,
+      "med": 10788,
+      "max": 10804
+    },
+    "pd": {
+      "min": 6912,
+      "med": 6912,
+      "max": 6912
+    },
+    "sd": {
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "sw": {
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "hwm": {
+      "min": 15120,
+      "med": 15136,
+      "max": 15148
+    },
+    "pte": {
+      "min": 80,
+      "med": 88,
+      "max": 92
+    },
+    "k4": {
+      "min": 261,
+      "med": 265,
+      "max": 313
+    }
+  },
+  "runs": [
+    {
+      "pss": 10788,
+      "pd": 6912,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 15136,
+      "pte": 80,
+      "k4": 313,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 11968,
+      "ms": {
+        "pagetables": 80,
+        "kernel_stack": 0,
+        "slab": 105,
+        "sock": 128,
+        "anon": 6912,
+        "file": 4400,
+        "shmem": 0
+      },
+      "procs": {
+        "4357": {
+          "pss": 10788,
+          "pd": 6912,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 15136,
+          "rss": 15136,
+          "data": 6568,
+          "pte": 80,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 10780,
+      "pd": 6912,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 15128,
+      "pte": 80,
+      "k4": 263,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 7532,
+      "ms": {
+        "pagetables": 80,
+        "kernel_stack": 0,
+        "slab": 55,
+        "sock": 128,
+        "anon": 6912,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "4365": {
+          "pss": 10780,
+          "pd": 6912,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 15128,
+          "rss": 15128,
+          "data": 6568,
+          "pte": 80,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 10801,
+      "pd": 6912,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 15120,
+      "pte": 88,
+      "k4": 271,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 7540,
+      "ms": {
+        "pagetables": 88,
+        "kernel_stack": 0,
+        "slab": 55,
+        "sock": 128,
+        "anon": 6912,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "4373": {
+          "pss": 10801,
+          "pd": 6912,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 15120,
+          "rss": 15120,
+          "data": 6568,
+          "pte": 88,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 10804,
+      "pd": 6912,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 15148,
+      "pte": 88,
+      "k4": 261,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 7528,
+      "ms": {
+        "pagetables": 88,
+        "kernel_stack": 0,
+        "slab": 45,
+        "sock": 128,
+        "anon": 6912,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "4381": {
+          "pss": 10804,
+          "pd": 6912,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 15148,
+          "rss": 15148,
+          "data": 6568,
+          "pte": 88,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 10788,
+      "pd": 6912,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 15136,
+      "pte": 92,
+      "k4": 265,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 7540,
+      "ms": {
+        "pagetables": 92,
+        "kernel_stack": 0,
+        "slab": 45,
+        "sock": 128,
+        "anon": 6912,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "4389": {
+          "pss": 10788,
+          "pd": 6912,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 15136,
+          "rss": 15136,
+          "data": 6568,
+          "pte": 92,
+          "thr": 1
+        }
+      }
+    }
+  ]
+}

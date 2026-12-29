@@ -1,0 +1,231 @@
+{
+  "label": "tui_ankara_noreader",
+  "cmd": [
+    "./src/kirginc-reader/kirginc-reader",
+    "--tui",
+    "--no-reader",
+    "https://tr.wikipedia.org/wiki/Ankara"
+  ],
+  "n": 5,
+  "w": 4.0,
+  "pty": true,
+  "summary_kib": {
+    "pss": {
+      "min": 736,
+      "med": 740,
+      "max": 740
+    },
+    "pd": {
+      "min": 488,
+      "med": 492,
+      "max": 492
+    },
+    "sd": {
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "sw": {
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "hwm": {
+      "min": 744,
+      "med": 748,
+      "max": 748
+    },
+    "pte": {
+      "min": 48,
+      "med": 48,
+      "max": 52
+    },
+    "k4": {
+      "min": 56,
+      "med": 56,
+      "max": 60
+    }
+  },
+  "runs": [
+    {
+      "pss": 740,
+      "pd": 492,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 748,
+      "pte": 52,
+      "k4": 60,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 876,
+      "ms": {
+        "pagetables": 52,
+        "kernel_stack": 0,
+        "slab": 8,
+        "sock": 0,
+        "anon": 492,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2318": {
+          "pss": 740,
+          "pd": 492,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 748,
+          "rss": 748,
+          "data": 5196,
+          "pte": 52,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 736,
+      "pd": 488,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 744,
+      "pte": 48,
+      "k4": 56,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 788,
+      "ms": {
+        "pagetables": 48,
+        "kernel_stack": 0,
+        "slab": 8,
+        "sock": 0,
+        "anon": 488,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2323": {
+          "pss": 736,
+          "pd": 488,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 744,
+          "rss": 744,
+          "data": 5196,
+          "pte": 48,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 740,
+      "pd": 492,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 748,
+      "pte": 48,
+      "k4": 56,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 956,
+      "ms": {
+        "pagetables": 48,
+        "kernel_stack": 0,
+        "slab": 8,
+        "sock": 0,
+        "anon": 492,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2324": {
+          "pss": 740,
+          "pd": 492,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 748,
+          "rss": 748,
+          "data": 5196,
+          "pte": 48,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 736,
+      "pd": 488,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 744,
+      "pte": 48,
+      "k4": 56,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 856,
+      "ms": {
+        "pagetables": 48,
+        "kernel_stack": 0,
+        "slab": 8,
+        "sock": 0,
+        "anon": 488,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2325": {
+          "pss": 736,
+          "pd": 488,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 744,
+          "rss": 744,
+          "data": 5196,
+          "pte": 48,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 740,
+      "pd": 492,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 748,
+      "pte": 48,
+      "k4": 56,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 784,
+      "ms": {
+        "pagetables": 48,
+        "kernel_stack": 0,
+        "slab": 8,
+        "sock": 0,
+        "anon": 492,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2326": {
+          "pss": 740,
+          "pd": 492,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 748,
+          "rss": 748,
+          "data": 5196,
+          "pte": 48,
+          "thr": 1
+        }
+      }
+    }
+  ]
+}

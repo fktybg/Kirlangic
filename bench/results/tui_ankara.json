@@ -1,0 +1,230 @@
+{
+  "label": "tui_ankara",
+  "cmd": [
+    "./src/kirginc-reader/kirginc-reader",
+    "--tui",
+    "https://tr.wikipedia.org/wiki/Ankara"
+  ],
+  "n": 5,
+  "w": 4.0,
+  "pty": true,
+  "summary_kib": {
+    "pss": {
+      "min": 612,
+      "med": 612,
+      "max": 616
+    },
+    "pd": {
+      "min": 364,
+      "med": 364,
+      "max": 368
+    },
+    "sd": {
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "sw": {
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "hwm": {
+      "min": 620,
+      "med": 620,
+      "max": 624
+    },
+    "pte": {
+      "min": 44,
+      "med": 48,
+      "max": 52
+    },
+    "k4": {
+      "min": 52,
+      "med": 56,
+      "max": 60
+    }
+  },
+  "runs": [
+    {
+      "pss": 612,
+      "pd": 364,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 620,
+      "pte": 48,
+      "k4": 56,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 772,
+      "ms": {
+        "pagetables": 48,
+        "kernel_stack": 0,
+        "slab": 8,
+        "sock": 0,
+        "anon": 364,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2312": {
+          "pss": 612,
+          "pd": 364,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 620,
+          "rss": 620,
+          "data": 5196,
+          "pte": 48,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 612,
+      "pd": 364,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 620,
+      "pte": 52,
+      "k4": 60,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 748,
+      "ms": {
+        "pagetables": 52,
+        "kernel_stack": 0,
+        "slab": 8,
+        "sock": 0,
+        "anon": 364,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2313": {
+          "pss": 612,
+          "pd": 364,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 620,
+          "rss": 620,
+          "data": 5196,
+          "pte": 52,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 612,
+      "pd": 364,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 620,
+      "pte": 52,
+      "k4": 60,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 760,
+      "ms": {
+        "pagetables": 52,
+        "kernel_stack": 0,
+        "slab": 8,
+        "sock": 0,
+        "anon": 364,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2314": {
+          "pss": 612,
+          "pd": 364,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 620,
+          "rss": 620,
+          "data": 5196,
+          "pte": 52,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 612,
+      "pd": 364,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 620,
+      "pte": 48,
+      "k4": 56,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 808,
+      "ms": {
+        "pagetables": 48,
+        "kernel_stack": 0,
+        "slab": 8,
+        "sock": 0,
+        "anon": 364,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2315": {
+          "pss": 612,
+          "pd": 364,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 620,
+          "rss": 620,
+          "data": 5196,
+          "pte": 48,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 616,
+      "pd": 368,
+      "sd": 0,
+      "sw": 0,
+      "hwm": 624,
+      "pte": 44,
+      "k4": 52,
+      "n": 1,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 824,
+      "ms": {
+        "pagetables": 44,
+        "kernel_stack": 0,
+        "slab": 8,
+        "sock": 0,
+        "anon": 368,
+        "file": 0,
+        "shmem": 0
+      },
+      "procs": {
+        "2316": {
+          "pss": 616,
+          "pd": 368,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 624,
+          "rss": 624,
+          "data": 5196,
+          "pte": 44,
+          "thr": 1
+        }
+      }
+    }
+  ]
+}

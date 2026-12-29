@@ -1,0 +1,285 @@
+{
+  "label": "gui_ankara",
+  "cmd": [
+    "./src/kirginc/kirginc-ui",
+    "./src/kirginc-reader/kirginc-reader",
+    "https://tr.wikipedia.org/wiki/Ankara"
+  ],
+  "n": 5,
+  "w": 4.0,
+  "pty": false,
+  "summary_kib": {
+    "pss": {
+      "min": 6174,
+      "med": 6883,
+      "max": 6911
+    },
+    "pd": {
+      "min": 1612,
+      "med": 2252,
+      "max": 2256
+    },
+    "sd": {
+      "min": 2628,
+      "med": 2628,
+      "max": 2628
+    },
+    "sw": {
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "hwm": {
+      "min": 17292,
+      "med": 18184,
+      "max": 18356
+    },
+    "pte": {
+      "min": 124,
+      "med": 136,
+      "max": 140
+    },
+    "k4": {
+      "min": 232,
+      "med": 245,
+      "max": 389
+    }
+  },
+  "runs": [
+    {
+      "pss": 6174,
+      "pd": 1612,
+      "sd": 2628,
+      "sw": 0,
+      "hwm": 17292,
+      "pte": 128,
+      "k4": 389,
+      "n": 2,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 5144,
+      "ms": {
+        "pagetables": 128,
+        "kernel_stack": 16,
+        "slab": 93,
+        "sock": 152,
+        "anon": 1612,
+        "file": 2628,
+        "shmem": 2628
+      },
+      "procs": {
+        "4282": {
+          "pss": 5630,
+          "pd": 1316,
+          "sd": 2628,
+          "sw": 0,
+          "hwm": 16740,
+          "rss": 16740,
+          "data": 1252,
+          "pte": 84,
+          "thr": 1
+        },
+        "4283": {
+          "pss": 544,
+          "pd": 296,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 552,
+          "rss": 552,
+          "data": 4172,
+          "pte": 44,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 6853,
+      "pd": 2224,
+      "sd": 2628,
+      "sw": 0,
+      "hwm": 18084,
+      "pte": 136,
+      "k4": 245,
+      "n": 2,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 5404,
+      "ms": {
+        "pagetables": 136,
+        "kernel_stack": 16,
+        "slab": 93,
+        "sock": 0,
+        "anon": 1984,
+        "file": 2924,
+        "shmem": 2924
+      },
+      "procs": {
+        "4284": {
+          "pss": 6301,
+          "pd": 1920,
+          "sd": 2628,
+          "sw": 0,
+          "hwm": 17444,
+          "rss": 17444,
+          "data": 1504,
+          "pte": 88,
+          "thr": 1
+        },
+        "4286": {
+          "pss": 552,
+          "pd": 304,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 640,
+          "rss": 560,
+          "data": 4172,
+          "pte": 48,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 6883,
+      "pd": 2252,
+      "sd": 2628,
+      "sw": 0,
+      "hwm": 18184,
+      "pte": 140,
+      "k4": 248,
+      "n": 2,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 5400,
+      "ms": {
+        "pagetables": 140,
+        "kernel_stack": 16,
+        "slab": 92,
+        "sock": 0,
+        "anon": 1980,
+        "file": 2924,
+        "shmem": 2924
+      },
+      "procs": {
+        "4289": {
+          "pss": 6331,
+          "pd": 1948,
+          "sd": 2628,
+          "sw": 0,
+          "hwm": 17544,
+          "rss": 17544,
+          "data": 1524,
+          "pte": 92,
+          "thr": 1
+        },
+        "4290": {
+          "pss": 552,
+          "pd": 304,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 640,
+          "rss": 560,
+          "data": 4172,
+          "pte": 48,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 6883,
+      "pd": 2252,
+      "sd": 2628,
+      "sw": 0,
+      "hwm": 18312,
+      "pte": 136,
+      "k4": 244,
+      "n": 2,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 5288,
+      "ms": {
+        "pagetables": 136,
+        "kernel_stack": 16,
+        "slab": 92,
+        "sock": 0,
+        "anon": 1980,
+        "file": 2924,
+        "shmem": 2924
+      },
+      "procs": {
+        "4291": {
+          "pss": 6327,
+          "pd": 1944,
+          "sd": 2628,
+          "sw": 0,
+          "hwm": 17544,
+          "rss": 17544,
+          "data": 1524,
+          "pte": 88,
+          "thr": 1
+        },
+        "4292": {
+          "pss": 556,
+          "pd": 308,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 768,
+          "rss": 564,
+          "data": 4172,
+          "pte": 48,
+          "thr": 1
+        }
+      }
+    },
+    {
+      "pss": 6911,
+      "pd": 2256,
+      "sd": 2628,
+      "sw": 0,
+      "hwm": 18356,
+      "pte": 124,
+      "k4": 232,
+      "n": 2,
+      "thr": 1,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 5384,
+      "ms": {
+        "pagetables": 124,
+        "kernel_stack": 16,
+        "slab": 92,
+        "sock": 0,
+        "anon": 1984,
+        "file": 2924,
+        "shmem": 2924
+      },
+      "procs": {
+        "4294": {
+          "pss": 6355,
+          "pd": 1948,
+          "sd": 2628,
+          "sw": 0,
+          "hwm": 17588,
+          "rss": 17588,
+          "data": 1504,
+          "pte": 80,
+          "thr": 1
+        },
+        "4295": {
+          "pss": 556,
+          "pd": 308,
+          "sd": 0,
+          "sw": 0,
+          "hwm": 768,
+          "rss": 564,
+          "data": 4172,
+          "pte": 44,
+          "thr": 1
+        }
+      }
+    }
+  ]
+}

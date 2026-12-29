@@ -1,0 +1,228 @@
+{
+  "label": "R0_bos_gtk",
+  "cmd": [
+    "./bench/r0-gtk"
+  ],
+  "n": 5,
+  "w": 3.0,
+  "pty": false,
+  "summary_kib": {
+    "pss": {
+      "min": 39414,
+      "med": 39470,
+      "max": 39589
+    },
+    "pd": {
+      "min": 22824,
+      "med": 22852,
+      "max": 22904
+    },
+    "sd": {
+      "min": 4,
+      "med": 4,
+      "max": 8
+    },
+    "sw": {
+      "min": 0,
+      "med": 0,
+      "max": 0
+    },
+    "hwm": {
+      "min": 105396,
+      "med": 105460,
+      "max": 105764
+    },
+    "pte": {
+      "min": 576,
+      "med": 588,
+      "max": 596
+    },
+    "k4": {
+      "min": 1182,
+      "med": 1192,
+      "max": 1312
+    }
+  },
+  "runs": [
+    {
+      "pss": 39414,
+      "pd": 22848,
+      "sd": 8,
+      "sw": 0,
+      "hwm": 105444,
+      "pte": 576,
+      "k4": 1312,
+      "n": 1,
+      "thr": 17,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 38452,
+      "ms": {
+        "pagetables": 576,
+        "kernel_stack": 256,
+        "slab": 480,
+        "sock": 0,
+        "anon": 22836,
+        "file": 14036,
+        "shmem": 8
+      },
+      "procs": {
+        "3338": {
+          "pss": 39414,
+          "pd": 22848,
+          "sd": 8,
+          "sw": 0,
+          "hwm": 105444,
+          "rss": 105444,
+          "data": 151936,
+          "pte": 576,
+          "thr": 17
+        }
+      }
+    },
+    {
+      "pss": 39589,
+      "pd": 22904,
+      "sd": 4,
+      "sw": 0,
+      "hwm": 105764,
+      "pte": 596,
+      "k4": 1197,
+      "n": 1,
+      "thr": 17,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 24556,
+      "ms": {
+        "pagetables": 596,
+        "kernel_stack": 256,
+        "slab": 345,
+        "sock": 0,
+        "anon": 22892,
+        "file": 4,
+        "shmem": 4
+      },
+      "procs": {
+        "3357": {
+          "pss": 39589,
+          "pd": 22904,
+          "sd": 4,
+          "sw": 0,
+          "hwm": 105764,
+          "rss": 105764,
+          "data": 152204,
+          "pte": 596,
+          "thr": 17
+        }
+      }
+    },
+    {
+      "pss": 39470,
+      "pd": 22856,
+      "sd": 4,
+      "sw": 0,
+      "hwm": 105396,
+      "pte": 588,
+      "k4": 1187,
+      "n": 1,
+      "thr": 17,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 24520,
+      "ms": {
+        "pagetables": 588,
+        "kernel_stack": 256,
+        "slab": 343,
+        "sock": 0,
+        "anon": 22844,
+        "file": 4,
+        "shmem": 4
+      },
+      "procs": {
+        "3376": {
+          "pss": 39470,
+          "pd": 22856,
+          "sd": 4,
+          "sw": 0,
+          "hwm": 105396,
+          "rss": 105396,
+          "data": 151980,
+          "pte": 588,
+          "thr": 17
+        }
+      }
+    },
+    {
+      "pss": 39416,
+      "pd": 22824,
+      "sd": 8,
+      "sw": 0,
+      "hwm": 105460,
+      "pte": 580,
+      "k4": 1182,
+      "n": 1,
+      "thr": 17,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 24268,
+      "ms": {
+        "pagetables": 580,
+        "kernel_stack": 256,
+        "slab": 346,
+        "sock": 0,
+        "anon": 22812,
+        "file": 8,
+        "shmem": 8
+      },
+      "procs": {
+        "3393": {
+          "pss": 39416,
+          "pd": 22824,
+          "sd": 8,
+          "sw": 0,
+          "hwm": 105460,
+          "rss": 105460,
+          "data": 151896,
+          "pte": 580,
+          "thr": 17
+        }
+      }
+    },
+    {
+      "pss": 39487,
+      "pd": 22852,
+      "sd": 4,
+      "sw": 0,
+      "hwm": 105540,
+      "pte": 592,
+      "k4": 1192,
+      "n": 1,
+      "thr": 17,
+      "rc": null,
+      "cg_ok": true,
+      "peak": 24548,
+      "ms": {
+        "pagetables": 592,
+        "kernel_stack": 256,
+        "slab": 344,
+        "sock": 0,
+        "anon": 22840,
+        "file": 4,
+        "shmem": 4
+      },
+      "procs": {
+        "3413": {
+          "pss": 39487,
+          "pd": 22852,
+          "sd": 4,
+          "sw": 0,
+          "hwm": 105540,
+          "rss": 105540,
+          "data": 152196,
+          "pte": 592,
+          "thr": 17
+        }
+      }
+    }
+  ]
+}

@@ -11,3 +11,10 @@ bench/baseline-soup
 
 src/libkirlangic/libkirlangic.a
 src/libkirlangic/test_libkirlangic
+src/kirginc/kirginc
+src/kirginc/kirginc-ui
+
+# Build ve R0 ciktilari
+build/
+bench/r0-cairo
+bench/r0-gtk
