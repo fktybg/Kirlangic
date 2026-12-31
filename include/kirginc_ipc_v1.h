@@ -102,6 +102,79 @@ extern "C" {
         uint8_t pad[3];
     } ipc_set_visible_t;
 
+    /* Sabit metrik tablosu: 4 agirlik (normal, kalin, egik, mono) x 331 kod noktasi */
+    #define IPC_METRICS_SLOTS       4u
+    #define IPC_METRICS_CP_COUNT    331u
+    #define IPC_METRICS_EM_SCALE    1024u
+    #define IPC_METRICS_MISSING     0xFFFFu
+
+    typedef struct {
+        uint16_t em_scale;   /* IPC_METRICS_EM_SCALE */
+        uint16_t cp_count;   /* IPC_METRICS_CP_COUNT */
+        uint16_t slots;      /* IPC_METRICS_SLOTS */
+        uint16_t reserved;
+        /* Ardindan slots * cp_count adet uint16_t (1/em_scale em ilerleme genisligi) */
+    } ipc_metrics_table_hdr_t;
+
+    /* Toplu metin olcum istegi/yaniti (IPC_MSG_MEASURE_TEXT) */
+    #define IPC_MEASURE_MAX_ITEMS   64u
+    #define IPC_MEASURE_MAX_TEXT    8192u
+    #define IPC_MEASURE_FLAG_RTL    (1u << 0)
+
+    typedef struct {
+        uint32_t item_count;
+        uint32_t total_text_bytes;
+        /* Ardindan item_count adet ipc_measure_item_t + total_text_bytes ham UTF-8 */
+    } ipc_measure_req_hdr_t;
+
+    typedef struct {
+        uint32_t text_off;
+        uint16_t text_len;
+        uint8_t  style_slot;  /* 0: normal, 1: kalin, 2: egik, 3: mono */
+        uint8_t  flags;       /* IPC_MEASURE_FLAG_RTL */
+        uint16_t font_size_px;
+        uint16_t reserved;
+    } ipc_measure_item_t;
+
+    typedef struct {
+        uint32_t item_count;
+        /* Ardindan item_count adet uint32_t width_q6 (1/64 px) */
+    } ipc_measure_resp_hdr_t;
+
+    static inline int ipc_metrics_cp_to_idx(uint32_t cp) {
+        if (cp >= 0x20u && cp <= 0x7Eu) return (int)(cp - 0x20u);
+        if (cp >= 0xA0u && cp <= 0xFFu) return (int)(95u + (cp - 0xA0u));
+        if (cp >= 0x100u && cp <= 0x17Fu) return (int)(191u + (cp - 0x100u));
+        switch (cp) {
+            case 0x2010u: return 319;
+            case 0x2011u: return 320;
+            case 0x2013u: return 321;
+            case 0x2014u: return 322;
+            case 0x2018u: return 323;
+            case 0x2019u: return 324;
+            case 0x201Cu: return 325;
+            case 0x201Du: return 326;
+            case 0x2022u: return 327;
+            case 0x2026u: return 328;
+            case 0x20ACu: return 329;
+            case 0x20BAu: return 330;
+            default: return -1;
+        }
+    }
+
+    static inline uint32_t ipc_metrics_idx_to_cp(uint32_t idx) {
+        static const uint16_t extra[12] = {
+            0x2010u, 0x2011u, 0x2013u, 0x2014u,
+            0x2018u, 0x2019u, 0x201Cu, 0x201Du,
+            0x2022u, 0x2026u, 0x20ACu, 0x20BAu
+        };
+        if (idx < 95u) return 0x20u + idx;
+        if (idx < 191u) return 0xA0u + (idx - 95u);
+        if (idx < 319u) return 0x100u + (idx - 191u);
+        if (idx < IPC_METRICS_CP_COUNT) return extra[idx - 319u];
+        return 0u;
+    }
+
     /*
      * memfd ömür kuralı (Y0 -> kabuk):
      * 1. memfd_create(name, MFD_CLOEXEC | MFD_ALLOW_SEALING)
