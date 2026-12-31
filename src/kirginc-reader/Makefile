@@ -6,7 +6,7 @@ CFLAGS_BASE := -std=c11 -D_GNU_SOURCE -Wall -Wextra -Werror -Os -flto \
                -ffunction-sections -fdata-sections -I../../include
 LDFLAGS_MIN := -fno-pie -no-pie -static -Wl,--gc-sections -Wl,--build-id=none
 
-SRCS := main.c html_parser.c http_client.c tui.c
+SRCS := main.c html_parser.c http_client.c kr_inflate.c tui.c ipc_client.c export.c
 BIN  := kirginc-reader
 
 # WITH_BEARSSL=1 make ile derlemek için src/kirginc-reader/ca_anchors.h gerekir
@@ -29,7 +29,7 @@ endif
 ca_anchors.h: gen_ca_anchors.py
 	python3 gen_ca_anchors.py /etc/ssl/certs/ca-certificates.crt ca_anchors.h
 
-$(BIN): $(SRCS) arena.h charset.h html_parser.h http_client.h tui.h $(EXTRA_DEPS)
+$(BIN): $(SRCS) arena.h charset.h html_parser.h http_client.h kr_inflate.h tui.h ipc_client.h export.h $(EXTRA_DEPS)
 	$(CC) $(CFLAGS_BASE) -fno-pie $(SRCS) -o $(BIN) $(LDFLAGS_MIN) $(LDLIBS)
 	strip $(BIN)
 
