@@ -40,6 +40,23 @@ typedef enum {
 
 int kr_url_parse(const char *raw, kr_url *out);
 int kr_url_resolve(const kr_url *base, const char *rel, char *out, size_t out_cap);
+/* 0=OK, -1=hata/tasma, -2=POST desteklenmiyor (Y3 onerilir) */
+int kr_csp_extract_img_src(const char *csp_hdr, char *out, size_t out_cap);
+/* 1=izinli, 0=engellendi (CSP img-src veya mixed-content) */
+int kr_img_url_allowed(const kr_doc *doc, const char *img_url, char *reason, size_t reason_cap);
+void kr_hsts_record_header(const char *host, const char *sts_val);
+/* 1=https'e yukseltildi, 0=degismedi */
+int kr_hsts_check_upgrade(const char *url, char *out, size_t out_cap);
+
+int kr_form_build_get_url(
+    const kr_doc       *doc,
+    uint32_t            form_idx,
+    const char         *base_url,
+    const char *const  *edit_vals,
+    size_t              edit_count,
+    char               *out,
+    size_t              out_cap
+);
 
 kr_fetch_status kr_fetch_to_doc(
     const char    *url_or_path,
@@ -48,6 +65,27 @@ kr_fetch_status kr_fetch_to_doc(
     int            reader_mode,
     char          *final_url,
     size_t         final_url_cap,
+    char          *err_buf,
+    size_t         err_cap
+);
+
+kr_fetch_status kr_fetch_to_fd(
+    const char    *url_or_path,
+    int            out_fd,
+    kr_cookie_jar *jar,
+    size_t         max_bytes,
+    size_t        *out_bytes,
+    char          *err_buf,
+    size_t         err_cap
+);
+
+kr_fetch_status kr_fetch_to_fd_ex(
+    const char    *url_or_path,
+    int            out_fd,
+    kr_cookie_jar *jar,
+    size_t         max_bytes,
+    size_t        *out_bytes,
+    const kr_doc  *policy_doc,
     char          *err_buf,
     size_t         err_cap
 );

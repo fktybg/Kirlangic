@@ -6,7 +6,10 @@
 #include "arena.h"
 #include "charset.h"
 
-#define KR_NO_LINK 0xFFFFFFFFu
+#define KR_NO_LINK      0xFFFFFFFFu
+#define KR_MAX_DOC_IMGS        64u
+#define KR_MAX_DOC_FORMS       16u
+#define KR_MAX_DOC_FORM_INPUTS 64u
 
 /* Tek mmap içinde 4 sanal alt bölge (1 VMA; dokunulmayan sayfalar PSS'e girmez) */
 #define KR_DOC_TEXT_CAP   (2u * 1024u * 1024u)
@@ -58,6 +61,37 @@ typedef struct {
 } kr_link;
 
 typedef struct {
+    uint32_t url_off;
+    uint32_t url_len;
+} kr_img_ref;
+
+enum {
+    KR_INPUT_TEXT   = 0,
+    KR_INPUT_SEARCH = 1,
+    KR_INPUT_HIDDEN = 2,
+    KR_INPUT_SUBMIT = 3,
+    KR_INPUT_OTHER  = 4
+};
+
+typedef struct {
+    uint32_t name_off;
+    uint32_t name_len;
+    uint32_t val_off;
+    uint32_t val_len;
+    uint8_t  type;
+    uint8_t  pad[3];
+} kr_form_input;
+
+typedef struct {
+    uint32_t action_off;
+    uint32_t action_len;
+    uint32_t input_start;
+    uint32_t input_count;
+    uint8_t  method; /* 0=GET, 1=POST (Y0'da gonderilmez) */
+    uint8_t  pad[3];
+} kr_form;
+
+typedef struct {
     uint8_t   *backing;
     size_t     backing_cap;
 
@@ -68,6 +102,15 @@ typedef struct {
 
     uint32_t   block_count;
     uint32_t   link_count;
+    kr_img_ref    imgs[KR_MAX_DOC_IMGS];
+    uint32_t      img_count;
+    kr_form       forms[KR_MAX_DOC_FORMS];
+    uint32_t      form_count;
+    kr_form_input form_inputs[KR_MAX_DOC_FORM_INPUTS];
+    uint32_t      form_input_count;
+    char          page_origin[320];
+    char          csp_img_src[2][256];
+    uint8_t       csp_count;
     kr_charset charset;
 
     char       title[256];
@@ -101,13 +144,29 @@ typedef struct {
     /* Geçerli etiket öznitelikleri */
     char    href_buf[512];
     size_t  href_len;
+    char    src_buf[512];
+    size_t  src_len;
     char    alt_buf[256];
     size_t  alt_len;
     char    meta_charset[32];
     size_t  meta_charset_len;
     int     attr_is_nav_role;
-    int     attr_is_rtl;
-    int     attr_is_ltr;
+    int      attr_is_rtl;
+    int      attr_is_ltr;
+    char     attr_action[256];
+    size_t   attr_action_len;
+    char     attr_method[16];
+    size_t   attr_method_len;
+    char     attr_in_name[64];
+    size_t   attr_in_name_len;
+    char     attr_in_val[256];
+    size_t   attr_in_val_len;
+    char     attr_in_type[32];
+    size_t   attr_in_type_len;
+    char     attr_placeholder[128];
+    size_t   attr_placeholder_len;
+    int      form_active;
+    uint32_t cur_form_idx;
 
     /* Reader Mode gürültü eleme yığını */
     char    skip_tag[16];
@@ -121,7 +180,13 @@ typedef struct {
     int      mono_depth;
     int      pre_depth;
     int      quote_depth;
-    int      rtl_depth;
+    struct {
+        char     tag[16];
+        uint16_t nest;
+        uint8_t  prev_dir;
+    } dir_stack[8];
+    int      dir_top;
+    uint8_t  cur_dir;
     int      ol_stack[8];
     int      list_depth;
     uint32_t cur_link_id;

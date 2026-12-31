@@ -90,6 +90,13 @@ void kr_doc_reset(kr_doc *doc) {
     kr_arena_reset(&doc->links);
     doc->block_count = 0;
     doc->link_count = 0;
+    doc->img_count = 0;
+    doc->form_count = 0;
+    doc->form_input_count = 0;
+    doc->page_origin[0] = '\0';
+    doc->csp_img_src[0][0] = '\0';
+    doc->csp_img_src[1][0] = '\0';
+    doc->csp_count = 0;
     doc->title[0] = '\0';
     doc->title_len = 0;
     doc->lang[0] = '\0';
@@ -113,7 +120,7 @@ static uint8_t current_style_flags(const kr_parser *p) {
     if (p->bold_depth > 0)   f |= KR_BLK_BOLD;
     if (p->italic_depth > 0) f |= KR_BLK_ITALIC;
     if (p->mono_depth > 0)   f |= KR_BLK_MONO;
-    if (p->rtl_depth > 0)    f |= KR_BLK_RTL;
+    if (p->cur_dir)          f |= KR_BLK_RTL;
     return f;
 }
 
@@ -196,18 +203,53 @@ static void ensure_segment_open(kr_parser *p) {
         }
 }
 
+static void push_text_byte_nfc(kr_parser *p, uint8_t b) {
+    if (p->seg_open && b >= 0x80u && b <= 0xA7u &&
+        p->doc->text.used >= p->cur_text_off + 2u) {
+        size_t u = p->doc->text.used;
+        uint8_t prev = p->doc->text.base[u - 1u];
+        uint8_t base = p->doc->text.base[u - 2u];
+        if (prev == 0xCCu && base < 0x80u) {
+            uint32_t comp = kr_nfc_compose_latin_tr(base, 0x0300u | (uint32_t)(b & 0x3Fu));
+            uint8_t u8[4];
+            if (comp != 0u && kr_utf8_encode(comp, u8) == 2) {
+                p->doc->text.base[u - 2u] = u8[0];
+                p->doc->text.base[u - 1u] = u8[1];
+                return;
+            }
+        }
+    }
+    if (kr_arena_push_byte(&p->doc->text, b) < 0) p->truncated = 1;
+}
+
 static void emit_raw_byte_to_text(kr_parser *p, uint8_t b) {
     if (p->skip_depth > 0 || p->in_head) {
-        if (p->in_title && p->doc->title_len + 1 < sizeof(p->doc->title)) {
-            if (is_ws(b)) {
-                if (p->doc->title_len > 0 &&
-                    p->doc->title[p->doc->title_len - 1] != ' ') {
-                    p->doc->title[p->doc->title_len++] = ' ';
-                p->doc->title[p->doc->title_len] = '\0';
+        if (p->in_title) {
+            if (!is_ws(b) && p->doc->title_len >= 2u &&
+                (uint8_t)p->doc->title[p->doc->title_len - 1u] == 0xCCu &&
+                b >= 0x80u && b <= 0xA7u) {
+                uint8_t base = (uint8_t)p->doc->title[p->doc->title_len - 2u];
+                if (base < 0x80u) {
+                    uint32_t comp = kr_nfc_compose_latin_tr(base, 0x0300u | (uint32_t)(b & 0x3Fu));
+                    uint8_t u8[4];
+                    if (comp != 0u && kr_utf8_encode(comp, u8) == 2) {
+                        p->doc->title[p->doc->title_len - 2u] = (char)u8[0];
+                        p->doc->title[p->doc->title_len - 1u] = (char)u8[1];
+                        return;
                     }
-            } else {
-                p->doc->title[p->doc->title_len++] = (char)b;
-                p->doc->title[p->doc->title_len] = '\0';
+                }
+            }
+            if (p->doc->title_len + 1u < sizeof(p->doc->title)) {
+                if (is_ws(b)) {
+                    if (p->doc->title_len > 0 &&
+                        p->doc->title[p->doc->title_len - 1] != ' ') {
+                        p->doc->title[p->doc->title_len++] = ' ';
+                        p->doc->title[p->doc->title_len] = '\0';
+                    }
+                } else {
+                    p->doc->title[p->doc->title_len++] = (char)b;
+                    p->doc->title[p->doc->title_len] = '\0';
+                }
             }
         }
         return;
@@ -226,7 +268,7 @@ static void emit_raw_byte_to_text(kr_parser *p, uint8_t b) {
         }
         p->last_was_nl = 0;
         ensure_segment_open(p);
-        if (kr_arena_push_byte(&p->doc->text, b) < 0) p->truncated = 1;
+        push_text_byte_nfc(p, b);
         return;
     }
 
@@ -240,7 +282,7 @@ static void emit_raw_byte_to_text(kr_parser *p, uint8_t b) {
     }
     p->last_was_space = 0;
     ensure_segment_open(p);
-    if (kr_arena_push_byte(&p->doc->text, b) < 0) p->truncated = 1;
+    push_text_byte_nfc(p, b);
 }
 
 static void emit_utf8_cstr(kr_parser *p, const char *s) {
@@ -267,6 +309,70 @@ static uint32_t add_link(kr_parser *p, const char *url, size_t len) {
     lk->url_off = uoff;
     lk->url_len = (uint32_t)len;
     return p->doc->link_count++;
+}
+
+static void emit_img_block(kr_parser *p) {
+    uint16_t img_level = 0u;
+    if (p->src_len > 0 && is_safe_href(p->src_buf, p->src_len) &&
+        p->doc->img_count < KR_MAX_DOC_IMGS) {
+        const char *u = p->src_buf;
+        size_t ulen = p->src_len;
+        while (ulen > 0 && is_ws((uint8_t)u[0])) { u++; ulen--; }
+        while (ulen > 0 && is_ws((uint8_t)u[ulen - 1])) { ulen--; }
+        if (ulen > 0) {
+            uint32_t uoff = kr_arena_push_bytes(&p->doc->urls, u, ulen);
+            if (uoff == KR_ARENA_INVALID) {
+                p->truncated = 1;
+            } else {
+                uint32_t idx = p->doc->img_count++;
+                p->doc->imgs[idx].url_off = uoff;
+                p->doc->imgs[idx].url_len = (uint32_t)ulen;
+                img_level = (uint16_t)(idx + 1u);
+            }
+        }
+    }
+    if (img_level == 0u && p->alt_len == 0u) {
+        return;
+    }
+
+    seal_segment(p);
+    uint32_t boff = kr_arena_alloc(&p->doc->blocks, sizeof(kr_block), _Alignof(kr_block));
+    if (boff == KR_ARENA_INVALID) {
+        p->truncated = 1;
+        return;
+    }
+    kr_block *blk = (kr_block *)(p->doc->blocks.base + boff);
+    uint32_t toff = (uint32_t)p->doc->text.used;
+    blk->text_off = toff;
+    blk->text_len = 0u;
+    blk->link_id  = p->cur_link_id;
+    blk->kind     = KR_KIND_IMG;
+    blk->flags    = KR_BLK_NEW_PARA;
+    blk->level    = img_level;
+
+    if (p->alt_len > 0u) {
+        static const char pre[] = "[G\xC3\xB6rsel: ";
+        if (kr_arena_push_bytes(&p->doc->text, pre, sizeof(pre) - 1u) != KR_ARENA_INVALID) {
+            for (size_t i = 0; i < p->alt_len; i++) {
+                uint8_t c = (uint8_t)p->alt_buf[i];
+                if (c == '\r' || c == '\n' || c == '\t') c = ' ';
+                if (kr_arena_push_byte(&p->doc->text, c) < 0) {
+                    p->truncated = 1;
+                    break;
+                }
+            }
+            if (!p->truncated && kr_arena_push_byte(&p->doc->text, ']') < 0) {
+                p->truncated = 1;
+            }
+        } else {
+            p->truncated = 1;
+        }
+        blk->text_len = (uint32_t)p->doc->text.used - toff;
+    }
+
+    p->doc->block_count++;
+    p->last_was_space = 1;
+    p->pending_para = 0;
 }
 
 static void schedule_para(kr_parser *p, uint8_t kind, uint16_t level) {
@@ -348,6 +454,48 @@ static void record_attr(kr_parser *p) {
         memcpy(p->href_buf, p->attr_val, n);
         p->href_buf[n] = '\0';
         p->href_len = n;
+    } else if (kr_ascii_ieq(p->attr_name, p->attr_name_len, "src")) {
+        size_t n = p->attr_val_len < sizeof(p->src_buf) - 1
+        ? p->attr_val_len : sizeof(p->src_buf) - 1;
+        memcpy(p->src_buf, p->attr_val, n);
+        p->src_buf[n] = '\0';
+        p->src_len = n;
+    } else if (kr_ascii_ieq(p->attr_name, p->attr_name_len, "action")) {
+        size_t n = p->attr_val_len < sizeof(p->attr_action) - 1
+            ? p->attr_val_len : sizeof(p->attr_action) - 1;
+        memcpy(p->attr_action, p->attr_val, n);
+        p->attr_action[n] = '\0';
+        p->attr_action_len = n;
+    } else if (kr_ascii_ieq(p->attr_name, p->attr_name_len, "method")) {
+        size_t n = p->attr_val_len < sizeof(p->attr_method) - 1
+            ? p->attr_val_len : sizeof(p->attr_method) - 1;
+        memcpy(p->attr_method, p->attr_val, n);
+        p->attr_method[n] = '\0';
+        p->attr_method_len = n;
+    } else if (kr_ascii_ieq(p->attr_name, p->attr_name_len, "name")) {
+        size_t n = p->attr_val_len < sizeof(p->attr_in_name) - 1
+            ? p->attr_val_len : sizeof(p->attr_in_name) - 1;
+        memcpy(p->attr_in_name, p->attr_val, n);
+        p->attr_in_name[n] = '\0';
+        p->attr_in_name_len = n;
+    } else if (kr_ascii_ieq(p->attr_name, p->attr_name_len, "value")) {
+        size_t n = p->attr_val_len < sizeof(p->attr_in_val) - 1
+            ? p->attr_val_len : sizeof(p->attr_in_val) - 1;
+        memcpy(p->attr_in_val, p->attr_val, n);
+        p->attr_in_val[n] = '\0';
+        p->attr_in_val_len = n;
+    } else if (kr_ascii_ieq(p->attr_name, p->attr_name_len, "type")) {
+        size_t n = p->attr_val_len < sizeof(p->attr_in_type) - 1
+            ? p->attr_val_len : sizeof(p->attr_in_type) - 1;
+        memcpy(p->attr_in_type, p->attr_val, n);
+        p->attr_in_type[n] = '\0';
+        p->attr_in_type_len = n;
+    } else if (kr_ascii_ieq(p->attr_name, p->attr_name_len, "placeholder")) {
+        size_t n = p->attr_val_len < sizeof(p->attr_placeholder) - 1
+            ? p->attr_val_len : sizeof(p->attr_placeholder) - 1;
+        memcpy(p->attr_placeholder, p->attr_val, n);
+        p->attr_placeholder[n] = '\0';
+        p->attr_placeholder_len = n;
     } else if (kr_ascii_ieq(p->attr_name, p->attr_name_len, "alt")) {
         size_t n = p->attr_val_len < sizeof(p->alt_buf) - 1
         ? p->attr_val_len : sizeof(p->alt_buf) - 1;
@@ -395,6 +543,27 @@ static void record_attr(kr_parser *p) {
 
     p->attr_name_len = 0;
     p->attr_val_len = 0;
+}
+
+static int store_url_bytes(kr_parser *p, const char *s, size_t n,
+                           uint32_t *out_off, uint32_t *out_len) {
+    if (n == 0) {
+        *out_off = 0;
+        *out_len = 0;
+        return 0;
+    }
+    kr_arena *a = &p->doc->urls;
+    if (a->used > a->cap || n > a->cap - a->used) {
+        *out_off = 0;
+        *out_len = 0;
+        return -1;
+    }
+    uint32_t off = (uint32_t)a->used;
+    memcpy(a->base + off, s, n);
+    a->used += n;
+    *out_off = off;
+    *out_len = (uint32_t)n;
+    return 0;
 }
 
 static void handle_tag(kr_parser *p) {
@@ -458,7 +627,23 @@ static void handle_tag(kr_parser *p) {
         }
 
         if (!p->is_closing) {
-            if (p->attr_is_rtl) p->rtl_depth++;
+            if (!p->self_closing && !is_void_tag(p)) {
+                if (p->attr_is_rtl || p->attr_is_ltr) {
+                    if (p->dir_top < 8) {
+                        size_t tn = p->tag_len < sizeof(p->dir_stack[0].tag) - 1
+                            ? p->tag_len : sizeof(p->dir_stack[0].tag) - 1;
+                        memcpy(p->dir_stack[p->dir_top].tag, p->tag_buf, tn);
+                        p->dir_stack[p->dir_top].tag[tn] = '\0';
+                        p->dir_stack[p->dir_top].nest = 1u;
+                        p->dir_stack[p->dir_top].prev_dir = p->cur_dir;
+                        p->dir_top++;
+                        p->cur_dir = p->attr_is_rtl ? 1u : 0u;
+                    }
+                } else if (p->dir_top > 0 &&
+                           kr_ascii_ieq(p->tag_buf, p->tag_len, p->dir_stack[p->dir_top - 1].tag)) {
+                    p->dir_stack[p->dir_top - 1].nest++;
+                }
+            }
             if (tag_eq(p, "h1"))      schedule_para(p, KR_KIND_H1, 1);
             else if (tag_eq(p, "h2")) schedule_para(p, KR_KIND_H2, 2);
             else if (tag_eq(p, "h3")) schedule_para(p, KR_KIND_H3, 3);
@@ -466,7 +651,8 @@ static void handle_tag(kr_parser *p) {
             else if (tag_eq(p, "h5")) schedule_para(p, KR_KIND_H5, 5);
             else if (tag_eq(p, "h6")) schedule_para(p, KR_KIND_H6, 6);
             else if (tag_eq(p, "p") || tag_eq(p, "div") || tag_eq(p, "section") ||
-                tag_eq(p, "article") || tag_eq(p, "main") || tag_eq(p, "figure")) {
+                tag_eq(p, "article") || tag_eq(p, "main") || tag_eq(p, "figure") ||
+                tag_eq(p, "details") || tag_eq(p, "dl")) {
                 schedule_para(p, KR_KIND_P, (uint16_t)p->quote_depth);
                 } else if (tag_eq(p, "figcaption") || tag_eq(p, "summary")) {
                     schedule_para(p, KR_KIND_FIGCAPTION, (uint16_t)p->quote_depth);
@@ -508,12 +694,77 @@ static void handle_tag(kr_parser *p) {
                     emit_standalone_block(p, KR_KIND_BR);
                 } else if (tag_eq(p, "hr")) {
                     emit_standalone_block(p, KR_KIND_HR);
-                } else if (tag_eq(p, "img") && p->alt_len > 0) {
-                    emit_utf8_cstr(p, "[G\xC3\xB6rsel: ");
-                    for (size_t i = 0; i < p->alt_len; i++) {
-                        emit_raw_byte_to_text(p, (uint8_t)p->alt_buf[i]);
+                } else if (tag_eq(p, "img")) {
+                    emit_img_block(p);
+                } else if (tag_eq(p, "form")) {
+                    schedule_para(p, KR_KIND_P, (uint16_t)p->quote_depth);
+                    uint8_t method = 0;
+                    if (p->attr_method_len > 0 &&
+                        kr_ascii_ieq(p->attr_method, p->attr_method_len, "post")) {
+                        method = 1;
                     }
-                    emit_raw_byte_to_text(p, ']');
+                    if (p->doc->form_count < KR_MAX_DOC_FORMS) {
+                        uint32_t fi = p->doc->form_count++;
+                        kr_form *fm = &p->doc->forms[fi];
+                        memset(fm, 0, sizeof(*fm));
+                        store_url_bytes(p, p->attr_action, p->attr_action_len,
+                                        &fm->action_off, &fm->action_len);
+                        fm->input_start = p->doc->form_input_count;
+                        fm->input_count = 0;
+                        fm->method = method;
+                        p->form_active = 1;
+                        p->cur_form_idx = fi;
+                        char ftag[64];
+                        snprintf(ftag, sizeof(ftag),
+                                 method ? "[Form %u POST - Y3 onerilir] "
+                                        : "[Form %u GET] ",
+                                 (unsigned)(fi + 1u));
+                        emit_utf8_cstr(p, ftag);
+                    }
+                } else if (tag_eq(p, "input")) {
+                    uint8_t itype = KR_INPUT_TEXT;
+                    if (p->attr_in_type_len > 0) {
+                        if (kr_ascii_ieq(p->attr_in_type, p->attr_in_type_len, "search"))
+                            itype = KR_INPUT_SEARCH;
+                        else if (kr_ascii_ieq(p->attr_in_type, p->attr_in_type_len, "hidden"))
+                            itype = KR_INPUT_HIDDEN;
+                        else if (kr_ascii_ieq(p->attr_in_type, p->attr_in_type_len, "submit"))
+                            itype = KR_INPUT_SUBMIT;
+                        else if (kr_ascii_ieq(p->attr_in_type, p->attr_in_type_len, "text"))
+                            itype = KR_INPUT_TEXT;
+                        else
+                            itype = KR_INPUT_OTHER;
+                    }
+                    if (p->form_active && p->cur_form_idx < p->doc->form_count &&
+                        p->doc->form_input_count < KR_MAX_DOC_FORM_INPUTS) {
+                        kr_form *fm = &p->doc->forms[p->cur_form_idx];
+                        if (fm->input_start + fm->input_count == p->doc->form_input_count) {
+                            kr_form_input *in = &p->doc->form_inputs[p->doc->form_input_count++];
+                            memset(in, 0, sizeof(*in));
+                            store_url_bytes(p, p->attr_in_name, p->attr_in_name_len,
+                                            &in->name_off, &in->name_len);
+                            store_url_bytes(p, p->attr_in_val, p->attr_in_val_len,
+                                            &in->val_off, &in->val_len);
+                            in->type = itype;
+                            fm->input_count++;
+                        }
+                    }
+                    if (itype == KR_INPUT_TEXT || itype == KR_INPUT_SEARCH) {
+                        const char *lbl = p->attr_placeholder_len ? p->attr_placeholder :
+                                          (p->attr_in_name_len ? p->attr_in_name : "girdi");
+                        emit_utf8_cstr(p, " [");
+                        emit_utf8_cstr(p, lbl);
+                        emit_utf8_cstr(p, ": ____] ");
+                    } else if (itype == KR_INPUT_SUBMIT) {
+                        emit_utf8_cstr(p, " [");
+                        emit_utf8_cstr(p, p->attr_in_val_len ? p->attr_in_val : "Gonder");
+                        emit_utf8_cstr(p, "] ");
+                    } else if (itype == KR_INPUT_OTHER &&
+                               kr_ascii_ieq(p->attr_in_type, p->attr_in_type_len, "password")) {
+                        emit_utf8_cstr(p, " [parola: Y3 onerilir] ");
+                    }
+                } else if (tag_eq(p, "button")) {
+                    emit_utf8_cstr(p, " [");
                 } else if (tag_eq(p, "a") && p->href_len > 0) {
                     seal_segment(p);
                     p->cur_link_id = add_link(p, p->href_buf, p->href_len);
@@ -541,16 +792,27 @@ static void handle_tag(kr_parser *p) {
                 seal_segment(p);
                 if (p->quote_depth > 0) p->quote_depth--;
                 schedule_para(p, KR_KIND_P, (uint16_t)p->quote_depth);
+            } else if (tag_eq(p, "form")) {
+                p->form_active = 0;
+                schedule_para(p, KR_KIND_P, (uint16_t)p->quote_depth);
+            } else if (tag_eq(p, "button")) {
+                emit_utf8_cstr(p, "] ");
             } else if (tag_eq(p, "ul") || tag_eq(p, "ol")) {
                 if (p->list_depth > 0) p->list_depth--;
                 schedule_para(p, KR_KIND_P, (uint16_t)p->quote_depth);
             } else if (tag_eq(p, "h1") || tag_eq(p, "h2") || tag_eq(p, "h3") ||
                 tag_eq(p, "h4") || tag_eq(p, "h5") || tag_eq(p, "h6") ||
-                tag_eq(p, "p") || tag_eq(p, "tr") || tag_eq(p, "figcaption")) {
+                tag_eq(p, "p") || tag_eq(p, "tr") || tag_eq(p, "figcaption") ||
+                tag_eq(p, "details") || tag_eq(p, "dl") || tag_eq(p, "dd")) {
                 schedule_para(p, KR_KIND_P, (uint16_t)p->quote_depth);
                 }
-                if (p->rtl_depth > 0 && (tag_eq(p, "div") || tag_eq(p, "p") || tag_eq(p, "span"))) {
-                    p->rtl_depth--;
+                if (p->dir_top > 0 &&
+                    kr_ascii_ieq(p->tag_buf, p->tag_len, p->dir_stack[p->dir_top - 1].tag)) {
+                    if (--p->dir_stack[p->dir_top - 1].nest == 0u) {
+                        seal_segment(p);
+                        p->dir_top--;
+                        p->cur_dir = p->dir_stack[p->dir_top].prev_dir;
+                    }
                 }
         }
 }
@@ -560,11 +822,18 @@ static void reset_tag_buffers(kr_parser *p) {
     p->attr_name_len = 0;
     p->attr_val_len = 0;
     p->href_len = 0;
+    p->src_len = 0;
     p->alt_len = 0;
     p->meta_charset_len = 0;
     p->attr_is_nav_role = 0;
     p->attr_is_rtl = 0;
     p->attr_is_ltr = 0;
+    p->attr_action_len = 0;
+    p->attr_method_len = 0;
+    p->attr_in_name_len = 0;
+    p->attr_in_val_len = 0;
+    p->attr_in_type_len = 0;
+    p->attr_placeholder_len = 0;
     p->is_closing = 0;
     p->self_closing = 0;
     p->quote_ch = 0;
@@ -774,6 +1043,21 @@ static void feed_utf8_byte(kr_parser *p, uint8_t b) {
     }
 }
 
+static void feed_encoded_byte(kr_parser *p, uint8_t b) {
+    if ((p->doc->charset == KR_CS_WIN1254 || p->doc->charset == KR_CS_ISO8859_9) &&
+        b >= 0x80u) {
+        int strict = (p->doc->charset == KR_CS_ISO8859_9);
+        uint32_t cp = kr_tr_byte_to_cp(b, strict);
+        uint8_t u8[4];
+        int k = kr_utf8_encode(cp, u8);
+        for (int j = 0; j < k; j++) {
+            feed_utf8_byte(p, u8[j]);
+        }
+    } else {
+        feed_utf8_byte(p, b);
+    }
+}
+
 void kr_parser_init(kr_parser *p, kr_doc *doc, int reader_mode, kr_charset initial_cs) {
     memset(p, 0, sizeof(*p));
     p->doc = doc;
@@ -782,9 +1066,6 @@ void kr_parser_init(kr_parser *p, kr_doc *doc, int reader_mode, kr_charset initi
     p->cur_link = KR_NO_LINK;
     p->last_was_space = 1;
     p->doc->charset = initial_cs;
-    if (initial_cs != KR_CS_AUTO) {
-        p->bom_checked = 1;
-    }
 }
 
 void kr_parser_feed(kr_parser *p, const uint8_t *data, size_t len) {
@@ -800,7 +1081,7 @@ void kr_parser_feed(kr_parser *p, const uint8_t *data, size_t len) {
                 p->doc->charset = KR_CS_UTF8;
             } else {
                 for (int k = 0; k < 3; k++) {
-                    feed_utf8_byte(p, p->bom_buf[k]);
+                    feed_encoded_byte(p, p->bom_buf[k]);
                 }
             }
         } else {
@@ -809,19 +1090,7 @@ void kr_parser_feed(kr_parser *p, const uint8_t *data, size_t len) {
     }
 
     for (; i < len; i++) {
-        uint8_t b = data[i];
-        if ((p->doc->charset == KR_CS_WIN1254 || p->doc->charset == KR_CS_ISO8859_9) &&
-            b >= 0x80u) {
-            int strict = (p->doc->charset == KR_CS_ISO8859_9);
-        uint32_t cp = kr_tr_byte_to_cp(b, strict);
-        uint8_t u8[4];
-        int k = kr_utf8_encode(cp, u8);
-        for (int j = 0; j < k; j++) {
-            feed_utf8_byte(p, u8[j]);
-        }
-            } else {
-                feed_utf8_byte(p, b);
-            }
+        feed_encoded_byte(p, data[i]);
     }
 }
 
@@ -829,7 +1098,7 @@ void kr_parser_finish(kr_parser *p) {
     if (!p->bom_checked && p->bom_len > 0) {
         p->bom_checked = 1;
         for (int k = 0; k < p->bom_len; k++) {
-            feed_utf8_byte(p, p->bom_buf[k]);
+            feed_encoded_byte(p, p->bom_buf[k]);
         }
     }
     if (p->doc->charset == KR_CS_AUTO) {

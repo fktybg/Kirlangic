@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 typedef enum {
     KR_CS_AUTO      = 0,
@@ -171,6 +172,107 @@ static inline const char *kr_charset_label(kr_charset cs) {
         case KR_CS_ISO8859_9: return "ISO-8859-9";
         default:              return "UTF-8";
     }
+}
+
+
+/* Latin/Turkce minimal NFC birlestirme tablosu (63 giris x 4 bayt = 252 bayt) */
+typedef struct {
+    uint8_t  base;
+    uint8_t  comb_off; /* comb - 0x0300 */
+    uint16_t composed;
+} kr_nfc_pair;
+
+static const kr_nfc_pair kr_tr_nfc_table[63] = {
+    /* U+0300 grave */
+    {'A',0x00,0x00C0},{'a',0x00,0x00E0},{'E',0x00,0x00C8},{'e',0x00,0x00E8},
+    {'I',0x00,0x00CC},{'i',0x00,0x00EC},{'O',0x00,0x00D2},{'o',0x00,0x00F2},
+    {'U',0x00,0x00D9},{'u',0x00,0x00F9},
+    /* U+0301 acute */
+    {'A',0x01,0x00C1},{'a',0x01,0x00E1},{'E',0x01,0x00C9},{'e',0x01,0x00E9},
+    {'I',0x01,0x00CD},{'i',0x01,0x00ED},{'O',0x01,0x00D3},{'o',0x01,0x00F3},
+    {'U',0x01,0x00DA},{'u',0x01,0x00FA},{'Y',0x01,0x00DD},{'y',0x01,0x00FD},
+    /* U+0302 circumflex */
+    {'A',0x02,0x00C2},{'a',0x02,0x00E2},{'E',0x02,0x00CA},{'e',0x02,0x00EA},
+    {'I',0x02,0x00CE},{'i',0x02,0x00EE},{'O',0x02,0x00D4},{'o',0x02,0x00F4},
+    {'U',0x02,0x00DB},{'u',0x02,0x00FB},
+    /* U+0303 tilde */
+    {'A',0x03,0x00C3},{'a',0x03,0x00E3},{'N',0x03,0x00D1},{'n',0x03,0x00F1},
+    {'O',0x03,0x00D5},{'o',0x03,0x00F5},
+    /* U+0306 breve (Turkce G/g) */
+    {'G',0x06,0x011E},{'g',0x06,0x011F},
+    /* U+0307 dot above (Turkce I -> İ) */
+    {'I',0x07,0x0130},
+    /* U+0308 diaeresis (Turkce O/o/U/u + Latin-1) */
+    {'A',0x08,0x00C4},{'a',0x08,0x00E4},{'E',0x08,0x00CB},{'e',0x08,0x00EB},
+    {'I',0x08,0x00CF},{'i',0x08,0x00EF},{'O',0x08,0x00D6},{'o',0x08,0x00F6},
+    {'U',0x08,0x00DC},{'u',0x08,0x00FC},{'Y',0x08,0x0178},{'y',0x08,0x00FF},
+    /* U+030A ring above */
+    {'A',0x0A,0x00C5},{'a',0x0A,0x00E5},
+    /* U+030C caron */
+    {'S',0x0C,0x0160},{'s',0x0C,0x0161},{'Z',0x0C,0x017D},{'z',0x0C,0x017E},
+    /* U+0327 cedilla (Turkce C/c/S/s) */
+    {'C',0x27,0x00C7},{'c',0x27,0x00E7},{'S',0x27,0x015E},{'s',0x27,0x015F}
+};
+
+static inline uint32_t kr_nfc_compose_latin_tr(uint32_t base, uint32_t comb) {
+    if (base >= 0x80u || comb < 0x0300u || comb > 0x0327u) {
+        return 0u;
+    }
+    uint8_t b = (uint8_t)base;
+    uint8_t off = (uint8_t)(comb - 0x0300u);
+    for (size_t i = 0; i < sizeof(kr_tr_nfc_table) / sizeof(kr_tr_nfc_table[0]); i++) {
+        if (kr_tr_nfc_table[i].base == b && kr_tr_nfc_table[i].comb_off == off) {
+            return (uint32_t)kr_tr_nfc_table[i].composed;
+        }
+    }
+    return 0u;
+}
+
+static inline int kr_nfc_normalize_utf8(
+    const uint8_t *in, size_t in_len,
+    uint8_t *out, size_t out_cap,
+    size_t *out_len, size_t *out_unresolved
+) {
+    size_t ip = 0, op = 0, prev_op = 0, unres = 0;
+    uint32_t prev_cp = 0u;
+    uint8_t tmp[4];
+
+    while (ip < in_len) {
+        uint32_t cp = 0u;
+        size_t adv = kr_utf8_next(in, in_len, ip, &cp);
+        if (adv == 0u) break;
+        ip += adv;
+
+        if (prev_cp != 0u && cp >= 0x0300u && cp <= 0x036Fu) {
+            uint32_t comp = kr_nfc_compose_latin_tr(prev_cp, cp);
+            if (comp != 0u) {
+                int el = kr_utf8_encode(comp, tmp);
+                if (prev_op + (size_t)el > out_cap) return -1;
+                memcpy(out + prev_op, tmp, (size_t)el);
+                op = prev_op + (size_t)el;
+                prev_cp = 0u;
+                continue;
+            }
+            unres++;
+            prev_cp = 0u;
+        } else if (cp >= 0x0300u && cp <= 0x036Fu) {
+            unres++;
+            prev_cp = 0u;
+        } else {
+            prev_cp = (cp < 0x80u) ? cp : 0u;
+        }
+
+        int el = kr_utf8_encode(cp, tmp);
+        if (op + (size_t)el > out_cap) return -1;
+        prev_op = op;
+        memcpy(out + op, tmp, (size_t)el);
+        op += (size_t)el;
+    }
+
+    if (op < out_cap) out[op] = '\0';
+    if (out_len) *out_len = op;
+    if (out_unresolved) *out_unresolved = unres;
+    return 0;
 }
 
 #endif /* KR_CHARSET_H */
